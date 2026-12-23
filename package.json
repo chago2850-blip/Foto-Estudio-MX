@@ -1,0 +1,24 @@
+{
+  "name": "foto-estudio-mx",
+  "version": "0.7.0",
+  "description": "Retoque de retrato y revelado de fotos, libre y sin conexión",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "Autores de Foto Estudio MX",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "esbuild": "^0.28.2",
+    "libraw-wasm-nothread": "^1.6.0-nothread.1",
+    "onnxruntime-web": "^1.31.1",
+    "utif": "^3.1.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "resedit": "^3.1.1"
+  },
+  "private": true,
+  "type": "module"
+}

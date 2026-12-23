@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 autores de Foto Estudio MX
+// Puntos de color, piel, balance, niveles, blanco y negro, neblina, grano, perspectiva y capas combinadas
+import {start} from './lib.mjs';const {b,p,go}=await start();const ok=(n,v,x='')=>console.log(v?'OK':'FALLA',n,x);await go('/tmp/uno.jpg');
+const px=(L,g,la)=>p.evaluate(async([L,g,la])=>{const c=app.cur,o=JSON.stringify(c.st);Object.assign(c.st.g,g||{});for(const F of c.st.faces)for(const k in F)if(typeof F[k]=='number'&&!['lx','ly','textura'].includes(k))F[k]=0;if(la)c.st.layers=la;const i=await createImageBitmap(await app.develop(c,{type:'png'})),d=document.createElement('canvas');d.width=i.width;d.height=i.height;const q=d.getContext('2d');q.drawImage(i,0,0);c.st=JSON.parse(o);return L.map(([u,v])=>[...q.getImageData(u*i.width|0,v*i.height|0,1,1).data].slice(0,3));},[L,g,la]);
+const J=[.27,.55],F=[.47,.17],BG=[.9,.1],M=[.17,.81],P=[J,F,BG,M],z=await px(P),lab=c=>c;console.log('base',JSON.stringify(z));
+const jac=z[0].map(x=>x/255);let r=await px(P,{puntos:[{c:jac,r:35,h:0,s:100,l:40,u:0}]});ok('punto cambia el saco y no la piel',Math.abs(r[0][2]-z[0][2])>15&&Math.max(...r[1].map((x,i)=>Math.abs(x-z[1][i])))<=3,JSON.stringify(r));
+r=await px(P,{pielTono:100,pielSat:100,pielLuz:60});const ch=c=>c[0]/c[2];ok('piel: mano y frente se acercan',Math.abs(ch(r[1])-ch(r[3]))<Math.abs(ch(z[1])-ch(z[3]))+.001&&Math.abs(r[0][0]-z[0][0])<=2,JSON.stringify([r,ch(z[1]),ch(z[3]),ch(r[1]),ch(r[3])]));
+r=await px(P,{balance:{s:[.8,0,0],m:[0,0,0],h:[0,0,0]}});ok('balance tiñe sombras, no luces',r[0][0]-z[0][0]>12&&Math.abs(r[2][0]-z[2][0])<4,JSON.stringify(r));
+r=await px(P,{niveles:[.1,1,.9]});ok('niveles',r[0][0]<z[0][0]&&r[1][0]>=z[1][0],JSON.stringify(r));
+r=await px(P,{bnOn:1,bnN:60});const r2=await px(P,{bnOn:1,bnN:-60});ok('blanco y negro con mezcla',r.every(c=>Math.max(...c)-Math.min(...c)<=2)&&r[1][0]>r2[1][0]+25,JSON.stringify([r[1],r2[1]]));
+r=await px(P,{neblina:-60});ok('neblina agrega velo',r[0][0]>z[0][0]+20);r=await px(P,{neblina:60});ok('quitar neblina no quema oscuros',r[0][0]<=z[0][0]+3,JSON.stringify(r));
+const L0={kind:'toda',name:'x',on:1,op:100,inv:0,geo:null,p:[],a:{expo:-100,contraste:0,luces:0,sombras:0,temp:0,matiz:0,sat:0,definicion:0,desenf:0,tinte:0,color:'#c98b4a'}};
+r=await px(P,{},[{...L0,rango:[70,100]}]);ok('rango de luz: solo claros',r[2][0]<z[2][0]*.6&&Math.abs(r[0][0]-z[0][0])<3,JSON.stringify(r));
+r=await px(P,{},[{...L0,mix:{k:'persona',op:'resta'}}]);ok('máscara combinada: todo menos persona',r[2][0]<z[2][0]*.6&&Math.abs(r[1][0]-z[1][0])<4,JSON.stringify(r));
+// Uniformidad: la dispersión del saco baja. Igualar: el saco llega al color pedido
+const Z=[[.27,.55],[.35,.75],[.62,.5],[.7,.62],[.5,.85]],sd=a=>{const f=a.map(c=>c[2]-c[0]),m=f.reduce((x,y)=>x+y)/f.length;return Math.sqrt(f.reduce((x,y)=>x+(y-m)**2,0)/f.length);},a0=await px(Z),a1=await px(Z,{puntos:[{c:jac,r:60,h:0,s:0,l:0,u:100}]});ok('uniformidad reduce la dispersión',sd(a1)<sd(a0),sd(a0).toFixed(2)+' -> '+sd(a1).toFixed(2)+' '+JSON.stringify([a0,a1]));
+// Interfaz
+await p.click('#t2');await p.evaluate(()=>document.querySelectorAll('#ctl2 details').forEach(d=>d.open=/Puntos|Balance|Blanco y|Niveles|^Luz/.test(d.textContent.slice(0,22))));await p.getByText('Elegir color en la foto').click();const g=await p.locator('#gl').boundingBox();await p.mouse.click(g.x+g.width*J[0],g.y+g.height*J[1]);await p.waitForTimeout(400);await p.locator('#p-h').fill('-60');await p.locator('#p-s').fill('60');await p.locator('#p-s').dispatchEvent('change');await p.waitForTimeout(500);ok('elegir en la foto',await p.evaluate(()=>app.cur.st.g.puntos.length===1));await p.screenshot({path:'/tmp/c1.png'});
+await p.getByText('Ver solo la zona elegida').click();await p.waitForTimeout(400);await p.screenshot({path:'/tmp/c2.png'});await p.getByText('Ver solo la zona elegida').click();
+await p.evaluate(()=>{app.cur.st.g.puntos=[];Object.assign(app.cur.st.g,{persV:60,grano:60,bnOn:1});app.ui();app.paint();document.querySelector('#ctl2').scrollIntoView();});await p.waitForTimeout(500);await p.keyboard.press('j');await p.waitForTimeout(500);await p.locator('.wheels').scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/c3.png'});await p.keyboard.press('j');
+await p.evaluate(()=>{Object.assign(app.cur.st.g,{persV:0,grano:0,bnOn:0});});await p.getByText('Ajuste automático').first().click();await p.waitForTimeout(400);console.log('auto',await p.evaluate(()=>JSON.stringify(Object.fromEntries(['expo','altas','bajas','blancos','negros','contraste'].map(k=>[k,app.cur.st.g[k]])))));await p.screenshot({path:'/tmp/c4.png'});
+const E=await p.evaluate(()=>app.E.gl.getError());ok('sin errores de WebGL',E===0,E);await b.close();

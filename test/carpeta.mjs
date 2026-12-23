@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 autores de Foto Estudio MX
+// Abrir carpeta y exportar a carpeta sin pisar archivos (con carpetas simuladas), logotipo y detener
+import {start} from './lib.mjs';import fs from 'fs';const {b,p}=await start();const ok=(n,c,x='')=>console.log(c?'OK':'FALLA',n,x);
+const im=[1,2,3].map(i=>fs.readFileSync(`/tmp/ses/IMG_${i}.jpg`).toString('base64'));
+await p.evaluate(im=>{const mk=(n,b)=>{const f=new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],n,{lastModified:1});return{kind:'file',name:n,getFile:async()=>f};};const src={name:'Boda Ana',kind:'directory',async*values(){for(let i=0;i<3;i++)yield mk('A'+(3-i)+'.jpg',im[i]);yield{kind:'file',name:'notas.txt'};}};window.OUT={'Boda Ana_001.jpg':1};const out={getFileHandle:async(n,o)=>{if(!(n in OUT)&&!o?.create)throw new Error('no');return{createWritable:async()=>({write:async d=>{OUT[n]=d.size;},close:async()=>{}})};}};window.showDirectoryPicker=async o=>o.id==='sesion'?src:out;},im);
+await p.click('#dir2');await p.waitForTimeout(1500);ok('carpeta',await p.locator('.tile').count()===3,await p.title());ok('orden',(await p.locator('.cap').first().textContent())==='A1.jpg');
+await p.keyboard.press('ControlOrMeta+a');await p.click('#lexp');await p.locator('#db input[type=text]').first().fill('{sesion}_{n}');await p.locator('#db select').nth(5).selectOption('logo');await p.locator('#db input[type=file]').setInputFiles('/tmp/logo.png');await p.waitForTimeout(400);await p.screenshot({path:'/tmp/l4.png'});await p.click('#dk');
+for(let i=0;i<120&&!/exportadas/.test(await p.textContent('#msg'));i++)await p.waitForTimeout(300);ok('no pisa archivos',await p.evaluate(()=>Object.keys(OUT).length===4&&OUT['Boda Ana_001.jpg']===1),await p.evaluate(()=>JSON.stringify(OUT)));
+await p.click('#lexp');await p.click('#dk');await p.waitForTimeout(300);await p.click('#stop');for(let i=0;i<60&&!/Detenido/.test(await p.textContent('#msg'));i++)await p.waitForTimeout(300);ok('detener',/Detenido/.test(await p.textContent('#msg')),await p.textContent('#msg'));
+await p.locator('.tile').first().dblclick();await p.waitForTimeout(6000);await p.screenshot({path:'/tmp/l3.png'});ok('barra completa',await p.evaluate(()=>{const h=document.querySelector('header');return h.scrollWidth<=h.clientWidth;}));await b.close();

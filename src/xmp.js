@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 autores de Foto Estudio MX
+// Palabras clave dentro del archivo exportado (XMP), para que otras apps las lean
+const X=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,''),E=new TextEncoder(),NS='http://ns.adobe.com/xap/1.0/\0';
+export function xmp(kw,rate){if(!kw?.length&&!rate)return null;return E.encode(`<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/"${rate?` xmp:Rating="${rate}"`:''}>${kw?.length?`<dc:subject><rdf:Bag>${kw.map(k=>`<rdf:li>${X(k)}</rdf:li>`).join('')}</rdf:Bag></dc:subject>`:''}</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`);}
+export function xmpApp1(x){if(!x||x.length>65000)return new Uint8Array(0);const n=x.length+NS.length+2,o=new Uint8Array(n+2);o.set([255,0xE1,n>>8,n&255]);o.set(E.encode(NS),4);o.set(x,4+NS.length);return o;}
+// Lee las palabras clave que ya traiga un JPG
+export function leeXmp(u){const s=new TextDecoder('latin1').decode(u),a=s.indexOf('<dc:subject'),b=a<0?-1:s.indexOf('</dc:subject>',a);if(b<0||b-a>60000)return[];const t=new TextDecoder().decode(u.subarray(a,b)),T=[...t.matchAll(/<rdf:li[^>]*>([^<]*)</g)].map(m=>m[1].replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Math.min(0x10ffff,+n))).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').trim().slice(0,60)).filter(Boolean);return[...new Set(T)].slice(0,100);}

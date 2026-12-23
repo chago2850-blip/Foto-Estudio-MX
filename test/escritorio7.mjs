@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 autores de Foto Estudio MX
+// App de escritorio: separar a la persona del fondo también funciona sin red
+import {_electron} from 'playwright';import fs from 'fs';const D='/tmp/pk/linux/',w=ms=>new Promise(r=>setTimeout(r,ms));fs.rmSync('/tmp/perfil7',{recursive:true,force:true});const a=await _electron.launch({executablePath:D+'electron',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--user-data-dir=/tmp/perfil7'],cwd:D}),p=await a.firstWindow();p.on('pageerror',e=>console.log('ERR',e.message));await p.waitForFunction(()=>globalThis.app);await p.evaluate(()=>app.ready);
+await p.setInputFiles('#file','/tmp/uno.jpg');await p.waitForFunction(()=>app.cur?.S,null,{timeout:60000});await w(1500);await p.locator('#ctl input[type=file]').setInputFiles('/tmp/fondo.jpg');let ok=false;for(let i=0;i<150&&!ok;i++){await w(500);ok=await p.evaluate(()=>!!app.cur.su);}console.log(ok?'OK':'FALLA','separar en la app de escritorio',await p.textContent('#msg'));await a.close();

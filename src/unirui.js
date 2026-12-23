@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 autores de Foto Estudio MX
+// Unir fotos: pregunta qué hacer, prepara las fotos y guarda el resultado como TIFF de 16 bits junto a las demás.
+import * as Fi from './files.js';import {tiff16,shrink16} from './tiff.js';
+const uf=new Uint16Array(65536);for(let i=0;i<31744;i++){const e=i>>10,m=i&1023,x=e?2**(e-15)*(1+m/1024):m*2**-24;uf[i]=Math.min(1,x)*65535+.5;}uf.fill(65535,31744,32768);
+function a16(o,max){const w=o.canvas.width,h=o.canvas.height,d=new Uint16Array(w*h*3);if(o.hdr){const s=o.hdr.data;for(let i=0;i<d.length;i++)d[i]=uf[s[i]];}else{const g=o.canvas.getContext('2d',{willReadFrequently:true});for(let y=0;y<h;y+=512){const n=Math.min(512,h-y),s=g.getImageData(0,y,w,n).data;for(let i=0,j=y*w*3;i<s.length;i+=4){d[j++]=s[i]*257;d[j++]=s[i+1]*257;d[j++]=s[i+2]*257;}}}
+ o.canvas.width=o.canvas.height=1;const r=shrink16({width:w,height:h,data:d},max);return{w:r.width,h:r.height,data:r.data};}
+export function uniones({el,ask,msg,A,alto,agrega}){
+ return async ps=>{ps=ps.filter(p=>!p.file.variante);if(ps.length<2||ps.length>12)return msg('Selecciona de 2 a 12 fotos para unirlas.',5000);let tipo=ps.length<=5?'hdr':'pano';
+  const op=(v,t,d)=>{const i=el('input',{type:'radio',name:'uni',value:v,checked:v===tipo,onchange(){tipo=v;}});return el('label',{className:'chk op'},i,el('span',{},el('b',{textContent:t}),el('br'),d));};
+  if(!await ask(`Unir ${ps.length} fotos`,[op('hdr','HDR','La misma escena con distinta exposición. Conserva detalle en luces y sombras. Quita lo que se movió entre tomas.'),op('pano','Panorámica','Fotos tomadas girando la cámara, que se encimen al menos una tercera parte.'),el('p',{className:'hint',textContent:'Se usan las fotos originales, sin sus ajustes. El resultado es una foto nueva, en TIFF de 16 bits, que puedes editar como cualquier otra.'})],'Unir fotos'))return;
+  const nombre=ps[0].file.name.replace(/\.[^.]+$/,'')+(tipo==='hdr'?'_HDR.tif':'_panoramica.tif');let h=null;
+  // El navegador solo deja elegir dónde guardar justo después del clic
+  if(!globalThis.escritorio&&window.showSaveFilePicker)try{h=await showSaveFilePicker({suggestedName:nombre,types:[{description:'TIFF',accept:{'image/tiff':['.tif']}}]});}catch(e){if(e.name==='AbortError')return;}
+  let w=null;const fin=alto.inicio(()=>w?.terminate());try{const F=[],N=[];let exif=null;for(const [i,p] of ps.entries()){if(alto.parado())throw new Error('detenido');msg(`Abriendo ${i+1} de ${ps.length}: ${p.file.name}`);const o=await Fi.open(p.file,A,{fijo:tipo==='hdr'}),W=o.canvas.width,H=o.canvas.height,k=tipo==='pano'?Math.min(1,Math.sqrt(13e7/ps.length/(W*H))):1;exif??=o.exif;F.push(a16(o,k<1?Math.max(W,H)*k:0));N.push(p.file.name);}
+   w=new Worker(await A.lazyUrl('unir.js'));const r=await new Promise((ok,no)=>{fin.corta=()=>no(new Error('detenido'));w.onmessage=({data:d})=>d.r?ok(d.r):d.error?no(new Error(d.error)):msg(`${d.t}… ${Math.round(d.p*100)} %`);w.onerror=e=>no(new Error(e.message||'no hubo memoria suficiente'));w.postMessage({tipo,fotos:F,nombres:N},F.map(f=>f.data.buffer));});w.terminate();w=null;
+   msg('Guardando…');const b=tiff16({width:r.w,height:r.h,data:r.data},exif);let f;if(globalThis.escritorio){const g=await globalThis.escritorio.guardarUnion(nombre,await b.arrayBuffer(),ps[0].file.ruta||'');if(!g)return msg('No se guardó la unión.',4000);f=new File([b],g.name,{lastModified:g.mtime});if(g.ruta){f.ruta=g.ruta;f.carpeta=g.ruta.split(/[\\/]/).pop();}}
+   else if(h){const s=await h.createWritable();await s.write(b);await s.close();f=await h.getFile();}else{Fi.save(b,nombre);f=new File([b],nombre,{lastModified:Date.now()});}
+   fin();await agrega(f);const q=r.info;msg(tipo==='hdr'?`HDR lista, con ${q.pasos.length} exposiciones.`:`Panorámica lista: ${q.fotos} fotos, ${q.angulo}°.`+(q.fuera.length?` No encontré coincidencias en ${q.fuera.join(', ')}.`:''),9000);globalThis.app.union=q;}
+  catch(e){if(e.message==='detenido')msg('Se detuvo la unión.',4000);else{console.error(e);msg('No se pudieron unir: '+e.message+'.',9000);}}finally{w?.terminate();fin();}};}

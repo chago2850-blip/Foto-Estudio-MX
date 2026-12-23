@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+.DS_Store
+# Fotos de prueba: no se publican
+test/*.png
+test/*.jpg
+test/*.ARW
+test/*.CR3

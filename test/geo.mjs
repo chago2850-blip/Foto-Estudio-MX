@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 autores de Foto Estudio MX
+import {geo,toSrc,toOut} from '../src/geo.js';let mx=0,out=0;for(const rot of [0,1,2,3])for(const flip of [0,1])for(const ang of [-12,0,7])for(const d of [-80,0,80])for(const persV of [-90,0,60])for(const persH of [0,50]){const G=geo({g:{dist:d,persV,persH},geo:{rot,flip,ang,crop:[.1,.2,.7,.5]}},3000,2000),F=geo({g:{dist:d,persV,persH},geo:{rot,flip,ang,crop:[0,0,1,1]}},3000,2000);for(const p of [[.1,.2],[.9,.8],[.5,.5]]){const q=toOut(G,toSrc(G,p));mx=Math.max(mx,Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]));}for(const p of [[0,0],[1,0],[0,1],[1,1],[.5,0],[0,.5]]){const q=toSrc(F,p);out=Math.max(out,-q[0],-q[1],q[0]-1,q[1]-1);}}
+console.log('error ida y vuelta',mx.toExponential(2),'fuera de la foto',out.toExponential(2));

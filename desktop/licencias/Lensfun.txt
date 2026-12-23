@@ -1,0 +1,9 @@
+Datos de corrección de lentes: proyecto Lensfun y colaboradores.
+https://lensfun.github.io
+Licencia original: Creative Commons Atribución-CompartirIgual 3.0 (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+
+data/lentes.json es una adaptación: se convirtió de XML a JSON compacto con data/lentes.py.
+La sección 4(b) de la CC BY-SA 3.0 permite publicar una adaptación con una versión posterior
+de la misma licencia, así que lentes.json se entrega con la CC BY-SA 4.0 (CC-BY-SA-4.0.txt).
+Creative Commons y la FSF reconocen la CC BY-SA 4.0 como compatible, en un solo sentido, con la GPL v3.
