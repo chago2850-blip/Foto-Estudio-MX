@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright (C) 2026 autores de Foto Estudio MX
 ; Instalador para Windows, por usuario y sin permisos de administrador
-; makensis -DVER=0.7.1 -DAPP=carpeta -DOUT=instalador.exe desktop/instalador.nsi
+; makensis -DVER=0.7.2 -DAPP=carpeta -DOUT=instalador.exe desktop/instalador.nsi
 Unicode true
 !include MUI2.nsh
 !include x64.nsh

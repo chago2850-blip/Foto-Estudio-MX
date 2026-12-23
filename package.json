@@ -1,6 +1,6 @@
 {
   "name": "foto-estudio-mx",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Retoque de retrato y revelado de fotos, libre y sin conexión",
   "scripts": {
     "build": "node build.mjs"

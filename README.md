@@ -1,6 +1,6 @@
 # Foto Estudio MX
 
-Retoque y revelado de retratos que funciona en tu computadora, sin subir las fotos a internet. Software libre bajo la GPL v3.0 o superior. Versión 0.7.1, en desarrollo.
+Retoque y revelado de retratos que funciona en tu computadora, sin subir las fotos a internet. Software libre bajo la GPL v3.0 o superior. Versión 0.7.2, en desarrollo.
 
 - Retoque de rostro y piel, forma del rostro, cambio de fondo y separación de cabello.
 - Revelado de RAW, JPG y TIFF: curvas, color, lente, ruido, HDR, panorámicas y negativos.
@@ -17,7 +17,7 @@ Es un proyecto propio e independiente: no usa código, textos ni gráficos de ot
 **Sin instalar:** abre `Foto Estudio MX.html` con doble clic en Chrome, Edge o Safari reciente.
 **Construir:** `npm ci` y `node build.mjs`. El resultado queda en `dist/Foto Estudio MX.html`. Los modelos ya vienen en `models/`.
 **Armar la app:** descarga Electron 45.8.2 (darwin-arm64) y ejecuta `python3 desktop/empaquetar.py mac electron.zip salida [rcodesign]`.
-**Armar el instalador de Windows:** con Electron win32-x64, `python3 desktop/empaquetar.py win electron.zip salida` y `makensis -DVER=0.7.1 -DAPP=/ruta/salida -DOUT=/ruta/instalador.exe desktop/instalador.nsi`.
+**Armar el instalador de Windows:** con Electron win32-x64, `python3 desktop/empaquetar.py win electron.zip salida` y `makensis -DVER=0.7.2 -DAPP=/ruta/salida -DOUT=/ruta/instalador.exe desktop/instalador.nsi`.
 
 - `src/engine.js`, `src/shaders.js`: motor de imagen, independiente de la interfaz.
 - `src/analysis.js`: rostros, máscaras y forma. `src/files.js`, `src/tiff.js`, `src/icc.js`: abrir y guardar.
