@@ -1,0 +1,30 @@
+# version: 0.0.0
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 autores de Foto Estudio MX
+# Pasos con los que stable-diffusion.cpp reconstruye lo que tapaba una persona.
+# La app agrega arriba de «fn pixels» el bloque var con las rutas, la semilla y la fuerza.
+fn pixels(path) {
+    return image::to_f32(image::load(path), channels = 3)
+}
+
+fn latents(value, vae, rng) {
+    return vae_to_dit_latents(vae, vae_encode(vae, value, rng = rng, posterior = "mode"))
+}
+
+fn main() {
+    # La persona llega tapada de gris: así el modelo no la copia
+    model = apply_loras(load_dit(model_path, family = "flux2_klein"), load_loras([lora_path]), weights = [fuerza])
+    vae = load_vae(vae_path, family = "flux2_klein")
+    rng = make_rng("cpu", seed = seed)
+    base = latents(pixels(photo), vae = vae, rng = rng)
+    refs = [latents(pixels(hidden), vae = vae, rng = rng)]
+    condition = {crossattn = tensor::load(text_path, name = "prompt_embeds")}
+    predict = predictor(model, condition, ref_latents = refs, ref_index_mode = "increase")
+    sigmas = make_sigmas(predict, latent = base, steps = steps, scheduler = "flux2")
+    start = add_noise(predict, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])
+    cells = image::to_f32(image::load(small, channels = 1))
+    # Fuera de la zona elegida se conserva la foto en cada paso
+    latent = sample(start, sigmas, predict = predict, method = "euler", rng = rng, base = base, denoise_mask = cells)
+    image = vae_decode(vae, dit_to_vae_latents(vae, latent))
+    return {output_path = image::save(output_path, image)}
+}

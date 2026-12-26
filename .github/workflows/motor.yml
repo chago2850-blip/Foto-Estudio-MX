@@ -1,12 +1,12 @@
 # Compila stable-diffusion.cpp (MIT), el programa que usa «Quitar persona» para reconstruir la foto.
-# El resultado queda como archivo de la ejecución; no publica nada.
+# El resultado queda como archivo de la ejecución; queda además en un borrador privado de «Releases»; no publica nada.
 name: Motor de reconstrucción
 on:
   workflow_dispatch:
   push:
     paths: ['.github/workflows/motor.yml']
 permissions:
-  contents: read
+  contents: write
 env:
   REV: 75c49f8551fd1c9fb2b7747a78311a138a7e29e6
   COMUN: -DCMAKE_BUILD_TYPE=Release -DSD_BUILD_EXAMPLES=ON -DSD_OPENSSL=OFF -DSD_WEBP=OFF -DSD_WEBM=OFF -DGGML_NATIVE=OFF
@@ -27,8 +27,35 @@ jobs:
           strip build/bin/sd-cli
           otool -L build/bin/sd-cli; vtool -show-build build/bin/sd-cli
           mkdir -p ../sale && cp build/bin/sd-cli LICENSE ../sale/ && cp ggml/LICENSE ../sale/LICENSE-ggml && shasum -a 256 ../sale/*
-      - uses: actions/upload-artifact@v4
-        with: { name: motor-mac-arm64, path: sale }
+      - uses: actions/checkout@v4
+        with: { path: app }
+      - name: Probar con una foto pública
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          mkdir -p t && cd t && H=https://huggingface.co
+          curl -sSfLo m.gguf $H/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787/flux-2-klein-4b-q4_0.gguf
+          curl -sSfLo v.safetensors $H/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787/flux2-vae.safetensors
+          curl -sSfLo l.safetensors $H/slopshop/erase-v1/resolve/0bb45298a0f4dde0affed10c73f8ad05ad26de48/erase_v1_diffusers.safetensors
+          curl -sSfLo e.safetensors $H/slopshop/erase-v1/resolve/0bb45298a0f4dde0affed10c73f8ad05ad26de48/prompt_embeds.safetensors
+          curl -sSfLo o.jpg http://images.cocodataset.org/val2017/000000010707.jpg
+          python3 -m venv p && p/bin/pip -q install pillow
+          p/bin/python - <<'P'
+          from PIL import Image,ImageDraw
+          I=Image.open('o.jpg').convert('RGB').resize((640,480));I.save('foto.png');q=I.copy();ImageDraw.Draw(q).rectangle((416,0,607,479),fill=(128,)*3);q.save('oculta.png')
+          c=Image.new('L',(40,30));ImageDraw.Draw(c).rectangle((26,0,37,29),fill=255);c.save('chica.png')
+          P
+          python3 - <<'P'
+          v=dict(model_path='m.gguf',lora_path='l.safetensors',vae_path='v.safetensors',text_path='e.safetensors',photo='foto.png',hidden='oculta.png',small='chica.png',output_path='sale.png')
+          b='var {\n'+''.join(f'    {k} = "{x}"\n' for k,x in v.items())+'    seed = 1\n    steps = 4\n    fuerza = 0.5\n}\n\n';s=open('../app/desktop/borra.dgl').read();i=s.index('fn pixels');open('b.dgl','w').write(s[:i]+b+s[i:])
+          P
+          sysctl machdep.cpu.brand_string hw.memsize
+          /usr/bin/time -l ../sale/sd-cli -M dgl --script b.dgl -v 2>&1 | tee registro.txt
+          cp registro.txt ../sale/ && cp sale.png ../sale/prueba-mac.png
+      - name: Borrador privado
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "motor-mac-${{ github.run_number }}" --repo ${{ github.repository }} --draft --title "Motor mac" --notes "Prueba, sin publicar" sale/*
   windows:
     runs-on: windows-2022
     env:
@@ -53,5 +80,7 @@ jobs:
           cmake -B build $COMUN -DSD_VULKAN=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_POLICY_DEFAULT_CMP0091=NEW
           cmake --build build --config Release --target sd-cli -j 4
           mkdir -p ../sale && cp build/bin/Release/sd-cli.exe LICENSE ../sale/ && cp ggml/LICENSE ../sale/LICENSE-ggml && sha256sum ../sale/*
-      - uses: actions/upload-artifact@v4
-        with: { name: motor-windows-x64, path: sale }
+      - name: Borrador privado
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "motor-windows-${{ github.run_number }}" --repo ${{ github.repository }} --draft --title "Motor windows" --notes "Prueba, sin publicar" sale/*
