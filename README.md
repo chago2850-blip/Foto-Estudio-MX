@@ -1,10 +1,11 @@
 # Foto Estudio MX
 
-Retoque y revelado de retratos que funciona en tu computadora, sin subir las fotos a internet. Software libre bajo la GPL v3.0 o superior. Versión 0.7.3, en desarrollo.
+Retoque y revelado de retratos que funciona en tu computadora, sin subir las fotos a internet. Software libre bajo la GPL v3.0 o superior. Versión 0.8.0, en desarrollo.
 
 - Retoque de rostro y piel, forma del rostro, cambio de fondo y separación de cabello.
 - Revelado de RAW, JPG y TIFF: curvas, color, lente, ruido, HDR, panorámicas y negativos.
 - Corrector, clonado, borrador con IA, quitar a una persona y capas de ajuste con curvas.
+- Quitar persona con reconstrucción por IA: vuelve a dibujar la ropa, el cuerpo y el fondo que tapaba. Es una descarga opcional de 2.8 GB que se hace desde la app y luego funciona sin internet; está en la app de escritorio.
 - Biblioteca con estrellas, catálogo, exportación por recetas y hojas de contacto.
 - Recibe las fotos de la cámara por wifi, sin salir de la red local.
 
@@ -16,8 +17,9 @@ Es un proyecto propio e independiente: no usa código, textos ni gráficos de ot
 **Windows 10 u 11 de 64 bits:** ejecuta el instalador; no pide permisos de administrador.
 **Sin instalar:** abre `Foto Estudio MX.html` con doble clic en Chrome, Edge o Safari reciente.
 **Construir:** `npm ci` y `node build.mjs`. El resultado queda en `dist/Foto Estudio MX.html`. Los modelos ya vienen en `models/`.
+**Motor de la IA:** ejecuta el flujo «Motor de reconstrucción» de GitHub y deja los ejecutables en `desktop/motor/mac/sd-cli` y `desktop/motor/win/sd-cli.exe`.
 **Armar la app:** descarga Electron 45.8.2 (darwin-arm64) y ejecuta `python3 desktop/empaquetar.py mac electron.zip salida [rcodesign]`.
-**Armar el instalador de Windows:** con Electron win32-x64, `python3 desktop/empaquetar.py win electron.zip salida` y `makensis -DVER=0.7.3 -DAPP=/ruta/salida -DOUT=/ruta/instalador.exe desktop/instalador.nsi`.
+**Armar el instalador de Windows:** con Electron win32-x64, `python3 desktop/empaquetar.py win electron.zip salida` y `makensis -DVER=0.8.0 -DAPP=/ruta/salida -DOUT=/ruta/instalador.exe desktop/instalador.nsi`.
 
 - `src/engine.js`, `src/shaders.js`: motor de imagen, independiente de la interfaz.
 - `src/analysis.js`: rostros, máscaras y forma. `src/files.js`, `src/tiff.js`, `src/icc.js`: abrir y guardar.
@@ -30,10 +32,16 @@ Es un proyecto propio e independiente: no usa código, textos ni gráficos de ot
 - `src/negativo.js`: negativos escaneados. `src/unir.worker.js`, `src/unirui.js`: HDR y panorámicas.
 - `src/catalogo.js`, `src/xmp.js`: catálogo y palabras clave.
 - `src/quitar.js`, `src/relleno.js`, `src/lineas.js`: quitan a una persona, rellenan el fondo y continúan sus líneas rectas. `src/camara.js`: conexión con la cámara. `src/espacio.js`: sRGB, Adobe RGB y Display P3.
+- `src/reconstruye.js`: prepara el recorte para el modelo generativo y funde el resultado con la foto. `src/detalle.js`: devuelve a lo reconstruido la textura de la foto. `desktop/ia.cjs`: descarga el modelo, lo comprueba y lo ejecuta. `desktop/ajuste.cjs`: cambia los nombres del ajuste (LoRA) a los que entiende el motor. `test/motor-real.cjs`: prueba la descarga y el motor de verdad. `desktop/borra.dgl`: los pasos del modelo. `.github/workflows/motor.yml`: compila el motor.
 - `src/curvaui.js`: editor de curvas, para toda la foto o por capa.
 - `src/fondos.js`: fotos de fondo. `src/params.js`: controles y estilos. `src/main.js`: interfaz.
 - `desktop/`: ventana de escritorio, icono y empaquetado. `data/lentes.py`: convierte los datos de Lensfun.
 - `test/`: pruebas con Chrome y Electron. Necesitan fotos propias en `test/` y `/tmp`, que no se publican.
+
+Reconstrucción con IA (se descarga desde la app; versiones y sumas fijas en `desktop/ia.cjs`):
+- FLUX.2 [klein] 4B de Black Forest Labs en GGUF q4_0 y su VAE: https://huggingface.co/manishdashsharma/flux2-klein-4b-gguf (Apache 2.0)
+- erase-v1, ajuste para borrar y textos ya calculados: https://huggingface.co/slopshop/erase-v1 (Apache 2.0)
+- stable-diffusion.cpp, commit 75c49f8: https://github.com/leejet/stable-diffusion.cpp (MIT)
 
 Modelos, desde https://storage.googleapis.com/mediapipe-models/ :
 - face_landmarker/face_landmarker/float16/1/face_landmarker.task

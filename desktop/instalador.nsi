@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright (C) 2026 autores de Foto Estudio MX
 ; Instalador para Windows, por usuario y sin permisos de administrador
-; makensis -DVER=0.7.3 -DAPP=carpeta -DOUT=instalador.exe desktop/instalador.nsi
+; makensis -DVER=0.8.0 -DAPP=carpeta -DOUT=instalador.exe desktop/instalador.nsi
 Unicode true
 !include MUI2.nsh
 !include x64.nsh
@@ -27,7 +27,7 @@ VIAddVersionKey /LANG=0 LegalCopyright "GPL v3.0 o superior"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEFINISHPAGE_BITMAP "lateral.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "lateral.bmp"
-!define MUI_WELCOMEPAGE_TEXT "Se instalará ${N} ${VER} solo para tu usuario.$\r$\n$\r$\nTus fotos se quedan en tu computadora: la app no usa internet.$\r$\n$\r$\nPulsa Siguiente para continuar."
+!define MUI_WELCOMEPAGE_TEXT "Se instalará ${N} ${VER} solo para tu usuario.$\r$\n$\r$\nTus fotos se quedan en tu computadora: la app no las sube a internet.$\r$\n$\r$\nPulsa Siguiente para continuar."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES

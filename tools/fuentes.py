@@ -5,7 +5,7 @@
 Uso: python3 tools/fuentes.py DESTINO.zip"""
 import sys,zipfile,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent
-FUERA={'node_modules','models','dist','.git','__pycache__'}
+FUERA={'node_modules','models','dist','motor','.git','__pycache__'}
 # Las fotos de prueba no se reparten: no todas tienen licencia libre
 FOTOS={'.png','.jpg','.jpeg','.arw','.cr3'}
 def reune(dest):

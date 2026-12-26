@@ -1,0 +1,74 @@
+# Compila stable-diffusion.cpp (MIT), el programa que usa «Quitar persona» para reconstruir la foto.
+# Se ejecuta a mano. El resultado queda en un borrador privado de «Releases»; no publica nada.
+name: Motor de reconstrucción
+on: workflow_dispatch
+permissions:
+  contents: write
+env:
+  REV: 75c49f8551fd1c9fb2b7747a78311a138a7e29e6
+  COMUN: -DCMAKE_BUILD_TYPE=Release -DSD_BUILD_EXAMPLES=ON -DSD_OPENSSL=OFF -DSD_WEBP=OFF -DSD_WEBM=OFF -DGGML_NATIVE=OFF
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - name: Fuentes
+        run: |
+          git init -q sd && cd sd
+          git fetch -q --depth 1 https://github.com/leejet/stable-diffusion.cpp $REV && git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1 ggml
+      - name: Compilar
+        run: |
+          cd sd
+          cmake -B build $COMUN -DSD_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+          cmake --build build --target sd-cli -j 4
+          strip build/bin/sd-cli
+          otool -L build/bin/sd-cli; vtool -show-build build/bin/sd-cli
+          mkdir -p ../sale && cp build/bin/sd-cli LICENSE ../sale/ && cp ggml/LICENSE ../sale/LICENSE-ggml && shasum -a 256 ../sale/*
+      - uses: actions/checkout@v4
+        with: { path: app }
+      - name: Probar con una foto pública
+        continue-on-error: true
+        timeout-minutes: 60
+        run: |
+          mkdir -p t && cd t && curl -sSfLo o.jpg http://images.cocodataset.org/val2017/000000010707.jpg
+          python3 -m venv p && p/bin/pip -q install pillow
+          p/bin/python - <<'P'
+          from PIL import Image,ImageDraw
+          I=Image.open('o.jpg').convert('RGB').resize((640,480));I.save('foto.png');q=I.copy();q.paste(I.crop((608,0,623,480)).resize((192,480)),(416,0));q.save('oculta.png')
+          c=Image.new('L',(40,30));ImageDraw.Draw(c).rectangle((26,0,37,29),fill=255);c.save('chica.png')
+          P
+          sysctl machdep.cpu.brand_string hw.memsize hw.ncpu; cd ..
+          node app/test/motor-real.cjs sale/sd-cli t 2>&1 | tee sale/registro.txt
+          cp t/sale.png sale/prueba-mac.png
+      - name: Borrador privado
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "motor-mac-${{ github.run_number }}" --repo ${{ github.repository }} --draft --title "Motor mac" --notes "Prueba, sin publicar" sale/*
+  windows:
+    runs-on: windows-2022
+    env:
+      VULKAN_VERSION: 1.4.328.1
+    steps:
+      - name: Fuentes
+        shell: bash
+        run: |
+          git init -q sd && cd sd
+          git fetch -q --depth 1 https://github.com/leejet/stable-diffusion.cpp $REV && git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1 ggml
+      - name: Vulkan
+        run: |
+          curl.exe -sSfLo sdk.exe "https://sdk.lunarg.com/sdk/download/${env:VULKAN_VERSION}/windows/vulkansdk-windows-X64-${env:VULKAN_VERSION}.exe"
+          .\sdk.exe --accept-licenses --default-answer --confirm-command install | Out-Default
+          Add-Content $env:GITHUB_ENV "VULKAN_SDK=C:\VulkanSDK\${env:VULKAN_VERSION}"
+          Add-Content $env:GITHUB_PATH "C:\VulkanSDK\${env:VULKAN_VERSION}\bin"
+      - name: Compilar
+        shell: bash
+        run: |
+          cd sd
+          cmake -B build $COMUN -DSD_VULKAN=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_POLICY_DEFAULT_CMP0091=NEW
+          cmake --build build --config Release --target sd-cli -j 4
+          mkdir -p ../sale && cp build/bin/Release/sd-cli.exe LICENSE ../sale/ && cp ggml/LICENSE ../sale/LICENSE-ggml && sha256sum ../sale/*
+      - name: Borrador privado
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "motor-windows-${{ github.run_number }}" --repo ${{ github.repository }} --draft --title "Motor windows" --notes "Prueba, sin publicar" sale/*

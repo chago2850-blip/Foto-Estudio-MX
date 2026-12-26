@@ -26,7 +26,7 @@ export async function elige(A,foto,caras,clics,persona=null){const si=clics.filt
  // Un brazo o un pie que quedó suelto y no es de nadie más también es de esta persona
  for(const z of C)if(z.n<area*.25&&z.n>area*.002){let t=0,q=0;for(let i=0;i<n;i++)if(z.id[i]===z.k){q+=resto[i]>90;const x=i%w;if(x&&cerca[i-1]||x<w-1&&cerca[i+1]||i>=w&&cerca[i-w]||i<n-w&&cerca[i+w])t++;}if(t>2&&q<z.n*.2)for(let i=0;i<n;i++)if((z.id[i]===z.k||cerca[i]&&pe[i]>150)&&resto[i]<90)d[i]=Math.max(d[i],pe[i]);}
  afina(foto,d,resto,w,h);if(radio)munon(foto,d,resto,pe,w,h,radio,otras);const flota=sueltas(d,resto,pe,w,h,otras.map(l=>l[1]),no.map(c=>c.p));
- return{w,h,d,resto,pe,flota,cabezas:!suyas.length?cabeza(d,w,h):suyas.map(l=>({x:(l[234][0]+l[454][0])/2,y:(l[10][1]+l[152][1])/2,r:Math.hypot((l[10][0]-l[152][0])*w,(l[10][1]-l[152][1])*h)/h}))};}
+ return{w,h,d,resto,pe,flota,rostros:otras.map(l=>({x:(l[234][0]+l[454][0])/2,y:(l[10][1]+l[152][1])/2,a:Math.abs(l[454][0]-l[234][0])/2,b:Math.abs(l[152][1]-l[10][1])/2})),cabezas:!suyas.length?cabeza(d,w,h):suyas.map(l=>({x:(l[234][0]+l[454][0])/2,y:(l[10][1]+l[152][1])/2,r:Math.hypot((l[10][0]-l[152][0])*w,(l[10][1]-l[152][1])*h)/h}))};}
 // Sin rostro a la vista, la cabeza es la parte alta de una figura de pie
 function cabeza(d,w,h){let a=w,b=h,c=-1,e=-1;for(let i=0;i<w*h;i++)if(d[i]>90){const x=i%w,y=i/w|0;a=Math.min(a,x);c=Math.max(c,x);b=Math.min(b,y);e=y;}const H=e-b;if(c<0||H<(c-a)*1.5)return[];let s=0,n=0;for(let y=b;y<b+H*.14;y++)for(let x=a;x<=c;x++)if(d[y*w+x]>90){s+=x;n++;}return n?[{x:s/n/w,y:(b+H*.07)/h,r:H*.14/h}]:[];}
 // Un clic en el rostro a veces solo toma la cabeza: si debajo hay cuerpo, también se señala

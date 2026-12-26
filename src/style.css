@@ -54,3 +54,4 @@ dialog .act{position:sticky;bottom:-18px;background:var(--b1);padding:10px 0;mar
 .gpl{white-space:pre-wrap;font:11px/1.45 ui-monospace,monospace;color:var(--t2);max-height:38vh;overflow:auto;margin:0 0 9px}
 .pv.hoja{border:1px solid var(--ln);max-height:250px}.cam ol{padding-right:10px}
 .hechas:not([hidden]){display:grid;gap:6px}
+.ia:not([hidden]){display:grid;gap:7px;padding:9px;border:1px solid var(--ln);border-left:3px solid #f0a62a;border-radius:6px}.ia progress{width:100%;accent-color:#f0a62a}.ia .btns:not(:has(button:not([hidden]))){display:none}
