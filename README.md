@@ -1,6 +1,6 @@
 # Foto Estudio MX
 
-Retoque y revelado de retratos que funciona en tu computadora, sin subir las fotos a internet. Software libre bajo la GPL v3.0 o superior. Versión 0.7.2, en desarrollo.
+Retoque y revelado de retratos que funciona en tu computadora, sin subir las fotos a internet. Software libre bajo la GPL v3.0 o superior. Versión 0.7.3, en desarrollo.
 
 - Retoque de rostro y piel, forma del rostro, cambio de fondo y separación de cabello.
 - Revelado de RAW, JPG y TIFF: curvas, color, lente, ruido, HDR, panorámicas y negativos.
@@ -17,7 +17,7 @@ Es un proyecto propio e independiente: no usa código, textos ni gráficos de ot
 **Sin instalar:** abre `Foto Estudio MX.html` con doble clic en Chrome, Edge o Safari reciente.
 **Construir:** `npm ci` y `node build.mjs`. El resultado queda en `dist/Foto Estudio MX.html`. Los modelos ya vienen en `models/`.
 **Armar la app:** descarga Electron 45.8.2 (darwin-arm64) y ejecuta `python3 desktop/empaquetar.py mac electron.zip salida [rcodesign]`.
-**Armar el instalador de Windows:** con Electron win32-x64, `python3 desktop/empaquetar.py win electron.zip salida` y `makensis -DVER=0.7.2 -DAPP=/ruta/salida -DOUT=/ruta/instalador.exe desktop/instalador.nsi`.
+**Armar el instalador de Windows:** con Electron win32-x64, `python3 desktop/empaquetar.py win electron.zip salida` y `makensis -DVER=0.7.3 -DAPP=/ruta/salida -DOUT=/ruta/instalador.exe desktop/instalador.nsi`.
 
 - `src/engine.js`, `src/shaders.js`: motor de imagen, independiente de la interfaz.
 - `src/analysis.js`: rostros, máscaras y forma. `src/files.js`, `src/tiff.js`, `src/icc.js`: abrir y guardar.
@@ -29,7 +29,7 @@ Es un proyecto propio e independiente: no usa código, textos ni gráficos de ot
 - `src/sujeto.js`, `src/sujeto.worker.js`: separan a cada persona del fondo.
 - `src/negativo.js`: negativos escaneados. `src/unir.worker.js`, `src/unirui.js`: HDR y panorámicas.
 - `src/catalogo.js`, `src/xmp.js`: catálogo y palabras clave.
-- `src/quitar.js`, `src/relleno.js`: quitan a una persona y rellenan el fondo. `src/camara.js`: conexión con la cámara. `src/espacio.js`: sRGB, Adobe RGB y Display P3.
+- `src/quitar.js`, `src/relleno.js`, `src/lineas.js`: quitan a una persona, rellenan el fondo y continúan sus líneas rectas. `src/camara.js`: conexión con la cámara. `src/espacio.js`: sRGB, Adobe RGB y Display P3.
 - `src/curvaui.js`: editor de curvas, para toda la foto o por capa.
 - `src/fondos.js`: fotos de fondo. `src/params.js`: controles y estilos. `src/main.js`: interfaz.
 - `desktop/`: ventana de escritorio, icono y empaquetado. `data/lentes.py`: convierte los datos de Lensfun.

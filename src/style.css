@@ -53,3 +53,4 @@ dialog .act{position:sticky;bottom:-18px;background:var(--b1);padding:10px 0;mar
 .cam{display:grid;gap:10px}.cam .fld{grid-template-columns:1fr auto}.datos{display:grid;gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:6px;overflow:hidden}.datos div{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;background:#161616}.datos span{color:var(--t2)}.datos b{font:600 15px ui-monospace,Menlo,Consolas,monospace;user-select:text}.cam ol{margin:6px 0 0;padding-left:20px;color:var(--t2);display:grid;gap:5px}.cam ol b{color:var(--tx)}.cam .hint{margin:0}
 .gpl{white-space:pre-wrap;font:11px/1.45 ui-monospace,monospace;color:var(--t2);max-height:38vh;overflow:auto;margin:0 0 9px}
 .pv.hoja{border:1px solid var(--ln);max-height:250px}.cam ol{padding-right:10px}
+.hechas:not([hidden]){display:grid;gap:6px}

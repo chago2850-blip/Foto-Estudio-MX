@@ -79,7 +79,7 @@ export class Engine{
   if(S.data.pol===undefined){const g=S.data.seg;let p=0,q=0,x=0,y=0;const B=boxf(g.hair,g.w,g.h,Math.max(2,g.w*fw*.12|0));for(let i=0;i<g.hair.length;i+=3){if(g.hair[i]>.8){p+=g.g[i];q++;}else if(g.person[i]<.2&&B[i]>.02){x+=g.g[i];y++;}}S.data.pol=!y||!q||x/y>=p/q?1:-1;}
   const pol=S.data.pol,a=ex(pol,t),c=ex(-pol,a),C=this.blur(c,Math.max(.6,r*.14));this.del(a,c);const h=this.segMask(S,'hair'),U={t,pol,uC:C,uH:h,uHs:this.blur(h,Math.max(1,h.w*fw*.02)),uHb:this.blur(h,h.w*fw*.17),uSk:this.segMask(S,'skin'),uPe:this.segMask(S,'person')},k=this.tex(W,H),n=this.tex(W,H);this.draw('suelto1',k,U);const f=this.blur(k,r*1.8);this.draw('suelto2',n,{...U,uF:f,am});this.del(C,U.uHs,U.uHb,k,f);return n;}
  dropData(d){if(d)this.del(d.per,d.faces.map(f=>[f.mask,f.f1,f.f2,f.f3,f.n]).flat());}
- uploadData(m){return{seg:m.seg,per:this.tex(m.w,m.h,'r',m.person),faces:m.faces.map(f=>({mask:this.tex(m.w,m.h,'8',f.mask),f1:this.tex(f.s,f.s,'8',f.f1),f2:this.tex(f.s,f.s,'8',f.f2),f3:this.tex(f.s,f.s,'8',f.f3),n:this.tex(f.ns,f.ns,'8',f.n),reg:f.reg,fw:f.fw,stats:f.stats}))};}
+ uploadData(m){return{seg:m.seg,per:this.tex(m.w,m.h,'r',m.person),faces:m.faces.map(f=>({mask:this.tex(m.w,m.h,'8',f.mask),f1:this.tex(f.s,f.s,'8',f.f1),f2:this.tex(f.s,f.s,'8',f.f2),f3:this.tex(f.s,f.s,'8',f.f3),n:this.tex(f.ns,f.ns,'8',f.n),reg:f.reg,fw:f.fw,stats:f.stats,ido:f.ido}))};}
  render(S,st,{ops,split=0,toScreen=true,keep=true,all=1,noCrop=false,scale=1,deep=false,par=undefined,img=null,show=null,clip=false,ver=-1,sal=null}={}){
   // La pantalla usa P3 cuando la foto conserva color de más; el navegador lo ajusta a cada monitor
   this.uW=S.ancho||sal==='adobe'?1:0;if(toScreen){const q=S.ancho&&'drawingBufferColorSpace'in this.gl?'display-p3':'srgb';if((this.gl.drawingBufferColorSpace||'srgb')!==q)this.gl.drawingBufferColorSpace=q;sal=q==='srgb'?null:'p3';}const mx=sal==='adobe'?SRGB_ADOBE:SRGB_P3;
@@ -88,7 +88,7 @@ export class Engine{
   const old=S.src,prev=S.fix||S.raw,ch=this.heal(S,st.heal||[],par),base=S.fix||S.raw;
   if(ch||nk!==S.nk){this.clear(S);if(old!==S.raw&&old!==prev)this.del(old);S.src=base;if(st.g.sueltos)S.src=this.suelto(S,base,st.g.sueltos/100);if(nd!=='0|0'){const t=this.tex(W,H),q=Math.max(.45,1/scale),b=S.src;this.draw('den',t,{t:b,px:[q/W,q/H],ruidoL:(st.g.ruidoL||0)/100,ruidoC:(st.g.ruidoC||0)/100});if(b!==base)this.del(b);S.src=t;}S.nk=nk;}
   let cur=this.tex(W,H);this.draw('init',cur,{t:S.src,uPer:D.per});
-  D.faces.forEach((f,i)=>{const p=st.faces[i];if(!p)return;const U={};let any=false;
+  D.faces.forEach((f,i)=>{const p=st.faces[i];if(!p||f.ido)return;const U={};let any=false;
    for(const k of numF){U[k]=p[k]/100*(k==='textura'?1:all);if(k!=='textura'&&U[k])any=true;}
    if(!any)return;for(const k of colF)U[k]=hex(p[k]);
    let B=S.cache[i];if(!B){const s=f.fw*W,pre={uM:f.mask,uF1:f.f1,uReg:f.reg,uMode:1};
