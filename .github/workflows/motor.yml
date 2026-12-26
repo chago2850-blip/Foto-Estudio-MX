@@ -1,0 +1,57 @@
+# Compila stable-diffusion.cpp (MIT), el programa que usa «Quitar persona» para reconstruir la foto.
+# El resultado queda como archivo de la ejecución; no publica nada.
+name: Motor de reconstrucción
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/motor.yml']
+permissions:
+  contents: read
+env:
+  REV: 75c49f8551fd1c9fb2b7747a78311a138a7e29e6
+  COMUN: -DCMAKE_BUILD_TYPE=Release -DSD_BUILD_EXAMPLES=ON -DSD_OPENSSL=OFF -DSD_WEBP=OFF -DSD_WEBM=OFF -DGGML_NATIVE=OFF
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - name: Fuentes
+        run: |
+          git init -q sd && cd sd
+          git fetch -q --depth 1 https://github.com/leejet/stable-diffusion.cpp $REV && git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1 ggml
+      - name: Compilar
+        run: |
+          cd sd
+          cmake -B build $COMUN -DSD_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+          cmake --build build --target sd-cli -j 4
+          strip build/bin/sd-cli
+          otool -L build/bin/sd-cli; vtool -show-build build/bin/sd-cli
+          mkdir -p ../sale && cp build/bin/sd-cli LICENSE ../sale/ && cp ggml/LICENSE ../sale/LICENSE-ggml && shasum -a 256 ../sale/*
+      - uses: actions/upload-artifact@v4
+        with: { name: motor-mac-arm64, path: sale }
+  windows:
+    runs-on: windows-2022
+    env:
+      VULKAN_VERSION: 1.4.341.1
+    steps:
+      - name: Fuentes
+        shell: bash
+        run: |
+          git init -q sd && cd sd
+          git fetch -q --depth 1 https://github.com/leejet/stable-diffusion.cpp $REV && git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1 ggml
+      - name: Vulkan
+        run: |
+          curl.exe -sSfLo sdk.exe "https://sdk.lunarg.com/sdk/download/${env:VULKAN_VERSION}/windows/vulkansdk-windows-X64-${env:VULKAN_VERSION}.exe"
+          .\sdk.exe --accept-licenses --default-answer --confirm-command install | Out-Default
+          Add-Content $env:GITHUB_ENV "VULKAN_SDK=C:\VulkanSDK\${env:VULKAN_VERSION}"
+          Add-Content $env:GITHUB_PATH "C:\VulkanSDK\${env:VULKAN_VERSION}\bin"
+      - name: Compilar
+        shell: bash
+        run: |
+          cd sd
+          cmake -B build $COMUN -DSD_VULKAN=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_POLICY_DEFAULT_CMP0091=NEW
+          cmake --build build --config Release --target sd-cli -j 4
+          mkdir -p ../sale && cp build/bin/Release/sd-cli.exe LICENSE ../sale/ && cp ggml/LICENSE ../sale/LICENSE-ggml && sha256sum ../sale/*
+      - uses: actions/upload-artifact@v4
+        with: { name: motor-windows-x64, path: sale }
