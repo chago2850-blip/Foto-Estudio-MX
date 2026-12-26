@@ -6,14 +6,9 @@ on:
 permissions: { contents: write, actions: read }
 env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
 jobs:
-  rescate:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          gh run download 52008216472 -n motor-mac-arm64 -D sale
-          gh release create motor-mac-r${{ github.run_number }} --draft --title "Motor mac" --notes "Prueba, sin publicar" sale/*
   mac:
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { so: [macos-14, macos-26] } }
+    runs-on: ${{ matrix.so }}
     steps:
       - run: |
           gh run download 52008216472 -n motor-mac-arm64 -D sale && chmod +x sale/sd-cli
@@ -43,4 +38,4 @@ jobs:
           sysctl machdep.cpu.brand_string hw.memsize
           /usr/bin/time -l ../sale/sd-cli -M dgl --script b.dgl -v 2>&1 | tee registro.txt
           cp registro.txt ../sale/ && cp sale.png ../sale/prueba-mac.png
-      - run: gh release create motor-prueba-r${{ github.run_number }} --draft --title "Prueba mac" --notes "Sin publicar" sale/registro.txt sale/prueba-mac.png
+      - run: gh release create motor-prueba-${{ matrix.so }}-r${{ github.run_number }} --draft --title "Prueba mac" --notes "Sin publicar" sale/registro.txt sale/prueba-mac.png
