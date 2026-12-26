@@ -7,7 +7,7 @@ permissions: { contents: write, actions: read }
 env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { so: [macos-14, macos-26] } }
+    strategy: { fail-fast: false, matrix: { so: [macos-15, macos-26] } }
     runs-on: ${{ matrix.so }}
     steps:
       - run: |
@@ -33,7 +33,7 @@ jobs:
           P
           python3 - <<'P'
           v=dict(model_path='m.gguf',lora_path='l.safetensors',vae_path='v.safetensors',text_path='e.safetensors',photo='foto.png',hidden='oculta.png',small='chica.png',output_path='sale.png')
-          b='var {\n'+''.join(f'    {k} = "{x}"\n' for k,x in v.items())+'    seed = 1\n    steps = 4\n    fuerza = 0.5\n}\n\n';s=open('../app/desktop/borra.dgl').read();i=s.index('fn pixels');open('b.dgl','w').write(s[:i]+b+s[i:])
+          b='var {\n'+''.join(f'    {k} = "{x}"\n' for k,x in v.items())+'    seed = 1\n    steps = 4\n    fuerza = 0.5\n}\n\n';s=open('../app/desktop/borra.dgl').read();i=s.index('\nfn pixels')+1;open('b.dgl','w').write(s[:i]+b+s[i:])
           P
           sysctl machdep.cpu.brand_string hw.memsize
           /usr/bin/time -l ../sale/sd-cli -M dgl --script b.dgl -v 2>&1 | tee registro.txt
