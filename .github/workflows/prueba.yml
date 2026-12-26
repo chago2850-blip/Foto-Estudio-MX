@@ -17,25 +17,16 @@ jobs:
         with: { path: app }
       - name: Probar con una foto pública
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: |
-          mkdir -p t && cd t && H=https://huggingface.co
-          curl -sSfLo m.gguf $H/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787/flux-2-klein-4b-q4_0.gguf
-          curl -sSfLo v.safetensors $H/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787/flux2-vae.safetensors
-          curl -sSfLo l.safetensors $H/slopshop/erase-v1/resolve/0bb45298a0f4dde0affed10c73f8ad05ad26de48/erase_v1_diffusers.safetensors
-          curl -sSfLo e.safetensors $H/slopshop/erase-v1/resolve/0bb45298a0f4dde0affed10c73f8ad05ad26de48/prompt_embeds.safetensors
-          curl -sSfLo o.jpg http://images.cocodataset.org/val2017/000000010707.jpg
+          mkdir -p t && cd t && curl -sSfLo o.jpg http://images.cocodataset.org/val2017/000000010707.jpg
           python3 -m venv p && p/bin/pip -q install pillow
           p/bin/python - <<'P'
           from PIL import Image,ImageDraw
-          I=Image.open('o.jpg').convert('RGB').resize((640,480));I.save('foto.png');q=I.copy();q.paste(I.crop((400,0,415,480)).resize((192,480)),(416,0));q.save('oculta.png')
+          I=Image.open('o.jpg').convert('RGB').resize((640,480));I.save('foto.png');q=I.copy();q.paste(I.crop((608,0,623,480)).resize((192,480)),(416,0));q.save('oculta.png')
           c=Image.new('L',(40,30));ImageDraw.Draw(c).rectangle((26,0,37,29),fill=255);c.save('chica.png')
           P
-          python3 - <<'P'
-          v=dict(model_path='m.gguf',lora_path='l.safetensors',vae_path='v.safetensors',text_path='e.safetensors',photo='foto.png',hidden='oculta.png',small='chica.png',output_path='sale.png')
-          b='var {\n'+''.join(f'    {k} = "{x}"\n' for k,x in v.items())+'    seed = 1\n    steps = 4\n    fuerza = 0.5\n}\n\n';s=open('../app/desktop/borra.dgl').read();i=s.index('\nfn pixels')+1;open('b.dgl','w').write(s[:i]+b+s[i:])
-          P
-          sysctl machdep.cpu.brand_string hw.memsize
-          /usr/bin/time -l ../sale/sd-cli -M dgl --script b.dgl -v 2>&1 | tee registro.txt
-          cp registro.txt ../sale/ && cp sale.png ../sale/prueba-mac.png
+          sysctl machdep.cpu.brand_string hw.memsize hw.ncpu; cd ..
+          node app/test/motor-real.cjs sale/sd-cli t 2>&1 | tee sale/registro.txt
+          cp t/sale.png sale/prueba-mac.png
       - run: gh release create motor-prueba-${{ matrix.so }}-r${{ github.run_number }} --draft --title "Prueba mac" --notes "Sin publicar" sale/registro.txt sale/prueba-mac.png
