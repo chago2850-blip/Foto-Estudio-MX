@@ -1,0 +1,46 @@
+# Temporal: usa el motor ya compilado en la ejecución anterior
+name: Prueba del motor
+on:
+  push:
+    paths: ['.github/workflows/prueba.yml']
+permissions: { contents: write, actions: read }
+env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+jobs:
+  rescate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          gh run download 52008216472 -n motor-mac-arm64 -D sale
+          gh release create motor-mac-r${{ github.run_number }} --draft --title "Motor mac" --notes "Prueba, sin publicar" sale/*
+  mac:
+    runs-on: macos-15
+    steps:
+      - run: |
+          gh run download 52008216472 -n motor-mac-arm64 -D sale && chmod +x sale/sd-cli
+          otool -L sale/sd-cli; codesign -dv sale/sd-cli || true
+      - uses: actions/checkout@v4
+        with: { path: app }
+      - name: Probar con una foto pública
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          mkdir -p t && cd t && H=https://huggingface.co
+          curl -sSfLo m.gguf $H/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787/flux-2-klein-4b-q4_0.gguf
+          curl -sSfLo v.safetensors $H/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787/flux2-vae.safetensors
+          curl -sSfLo l.safetensors $H/slopshop/erase-v1/resolve/0bb45298a0f4dde0affed10c73f8ad05ad26de48/erase_v1_diffusers.safetensors
+          curl -sSfLo e.safetensors $H/slopshop/erase-v1/resolve/0bb45298a0f4dde0affed10c73f8ad05ad26de48/prompt_embeds.safetensors
+          curl -sSfLo o.jpg http://images.cocodataset.org/val2017/000000010707.jpg
+          python3 -m venv p && p/bin/pip -q install pillow
+          p/bin/python - <<'P'
+          from PIL import Image,ImageDraw
+          I=Image.open('o.jpg').convert('RGB').resize((640,480));I.save('foto.png');q=I.copy();q.paste(I.crop((400,0,415,480)).resize((192,480)),(416,0));q.save('oculta.png')
+          c=Image.new('L',(40,30));ImageDraw.Draw(c).rectangle((26,0,37,29),fill=255);c.save('chica.png')
+          P
+          python3 - <<'P'
+          v=dict(model_path='m.gguf',lora_path='l.safetensors',vae_path='v.safetensors',text_path='e.safetensors',photo='foto.png',hidden='oculta.png',small='chica.png',output_path='sale.png')
+          b='var {\n'+''.join(f'    {k} = "{x}"\n' for k,x in v.items())+'    seed = 1\n    steps = 4\n    fuerza = 0.5\n}\n\n';s=open('../app/desktop/borra.dgl').read();i=s.index('fn pixels');open('b.dgl','w').write(s[:i]+b+s[i:])
+          P
+          sysctl machdep.cpu.brand_string hw.memsize
+          /usr/bin/time -l ../sale/sd-cli -M dgl --script b.dgl -v 2>&1 | tee registro.txt
+          cp registro.txt ../sale/ && cp sale.png ../sale/prueba-mac.png
+      - run: gh release create motor-prueba-r${{ github.run_number }} --draft --title "Prueba mac" --notes "Sin publicar" sale/registro.txt sale/prueba-mac.png

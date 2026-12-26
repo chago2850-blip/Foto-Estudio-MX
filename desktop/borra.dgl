@@ -12,7 +12,7 @@ fn latents(value, vae, rng) {
 }
 
 fn main() {
-    # La persona llega tapada de gris: así el modelo no la copia
+    # La persona llega borrada, con los colores de alrededor: así el modelo no la copia
     model = apply_loras(load_dit(model_path, family = "flux2_klein"), load_loras([lora_path]), weights = [fuerza])
     vae = load_vae(vae_path, family = "flux2_klein")
     rng = make_rng("cpu", seed = seed)

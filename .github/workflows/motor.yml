@@ -42,7 +42,7 @@ jobs:
           python3 -m venv p && p/bin/pip -q install pillow
           p/bin/python - <<'P'
           from PIL import Image,ImageDraw
-          I=Image.open('o.jpg').convert('RGB').resize((640,480));I.save('foto.png');q=I.copy();ImageDraw.Draw(q).rectangle((416,0,607,479),fill=(128,)*3);q.save('oculta.png')
+          I=Image.open('o.jpg').convert('RGB').resize((640,480));I.save('foto.png');q=I.copy();q.paste(I.crop((400,0,415,480)).resize((192,480)),(416,0));q.save('oculta.png')
           c=Image.new('L',(40,30));ImageDraw.Draw(c).rectangle((26,0,37,29),fill=255);c.save('chica.png')
           P
           python3 - <<'P'
