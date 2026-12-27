@@ -10,7 +10,8 @@ out.mkdir(parents=True);subprocess.run(['unzip','-q',z,'-d',out],check=True)
 app=out/f'{N}.app';res=out/'resources'
 if so=='mac':(out/'Electron.app').rename(app);res=app/'Contents/Resources'
 a=res/'app';a.mkdir();(res/'default_app.asar').unlink(missing_ok=True)
-for f in('main.cjs','preload.cjs','ftp.cjs','ia.cjs','ajuste.cjs','borra.dgl'):shutil.copy(root/'desktop'/f,a)
+for f in('main.cjs','preload.cjs','ftp.cjs','ia.cjs','ajuste.cjs','modelo.cjs','borra.dgl'):shutil.copy(root/'desktop'/f,a)
+shutil.copy(root/'docs/Manual del usuario.pdf',a)
 # El motor de la IA se compila con .github/workflows/motor.yml y se deja en desktop/motor/mac o desktop/motor/win
 x={'mac':'mac/sd-cli','win':'win/sd-cli.exe'}.get(so)
 if x:(a/'motor').mkdir();shutil.copy(root/'desktop/motor'/x,a/'motor');(a/'motor'/pathlib.Path(x).name).chmod(0o755)

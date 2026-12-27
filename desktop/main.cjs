@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 autores de Foto Estudio MX
 // App de escritorio: abre la misma página de Foto Estudio MX en su propia ventana.
-const {app,BrowserWindow,Menu,dialog,ipcMain,session,powerSaveBlocker}=require('electron'),path=require('path'),fs=require('fs'),crypto=require('crypto'),{receptor,direcciones}=require('./ftp.cjs'),{ia}=require('./ia.cjs');
+const {app,BrowserWindow,Menu,dialog,ipcMain,session,powerSaveBlocker,shell}=require('electron'),path=require('path'),fs=require('fs'),crypto=require('crypto'),{receptor,direcciones}=require('./ftp.cjs'),{ia}=require('./ia.cjs');
 const PAGE=path.join(__dirname,'Foto Estudio MX.html'),FOTO=/\.(jpe?g|png|webp|tiff?|arw|cr2|cr3|crw|nef|nrw|dng|raf|orf|rw2|pef|srw|x3f|3fr|iiq|erf|mrw|rwl|kdc|dcr)$/i;
 let win=null,ready=false,queue=[];const dirs=new Set();
 app.setName('Foto Estudio MX');if(process.platform==='win32')app.setAppUserModelId('mx.fotoestudio.app');app.commandLine.appendSwitch('disable-component-update');
@@ -41,16 +41,16 @@ ipcMain.handle('camara',async(e,que)=>{if(!mine(e))return null;
 app.on('will-quit',paraCam);
 // Reconstrucción con IA: solo sale a internet para bajar el modelo, y solo cuando la persona pulsa «Descargar»
 let IA=null;const laIA=()=>IA??=ia({dir:path.join(app.getPath('userData'),'ia'),motor:path.join(__dirname,'motor',process.platform==='win32'?'sd-cli.exe':'sd-cli'),guion:path.join(__dirname,'borra.dgl'),avisa:a=>{if(win&&!win.isDestroyed())win.webContents.send('ia',a);}});
-ipcMain.handle('ia',async(e,que,d)=>{if(!mine(e))return null;const x=laIA(),luz=que==='bajar'||que==='genera'?powerSaveBlocker.start('prevent-app-suspension'):-1;try{if(que==='bajar')return await x.descarga();if(que==='genera')return await x.genera(d);if(que==='parar')x.para();if(que==='pararBaja')x.paraBaja();if(que==='borrar')return await x.borra();return x.estado();}finally{if(luz>=0)powerSaveBlocker.stop(luz);}});
+ipcMain.handle('ia',async(e,que,d)=>{if(!mine(e))return null;const x=laIA(),luz=que==='bajar'||que==='genera'||que==='instalar'?powerSaveBlocker.start('prevent-app-suspension'):-1;try{if(que==='bajar')return await x.descarga();if(que==='genera')return await x.genera(d);if(que==='instalar'){const r=await dialog.showOpenDialog(win,{title:'Archivos de la IA',buttonLabel:'Instalar',defaultPath:app.getPath('downloads'),filters:[{name:'Archivos de la IA',extensions:['gguf','safetensors']}],properties:['openFile','multiSelections']});return r.canceled||!r.filePaths.length?null:await x.instala(r.filePaths);}if(que==='original')return x.vuelve();if(que==='parar')x.para();if(que==='pararBaja')x.paraBaja();if(que==='borrar')return await x.borra();return x.estado();}finally{if(luz>=0)powerSaveBlocker.stop(luz);}});
 app.on('will-quit',()=>{IA?.para();IA?.paraBaja();});
 const click=id=>()=>win?.webContents.executeJavaScript(`(()=>{const b=document.getElementById('${id}');if(b&&!b.disabled&&b.offsetParent)b.click();})()`,true);
 const it=(label,accelerator,id)=>({label,accelerator,click:click(id)});
-function menu(){const mac=process.platform==='darwin',acerca={label:'Acerca de Foto Estudio MX',click:()=>win?.webContents.executeJavaScript('app.about()')};
+function menu(){const mac=process.platform==='darwin',guia={label:'Manual del usuario',click:async()=>{const e=await shell.openPath(path.join(__dirname,'Manual del usuario.pdf'));if(e)dialog.showErrorBox('No se pudo abrir el manual',e);}},acerca={label:'Acerca de Foto Estudio MX',click:()=>win?.webContents.executeJavaScript('app.about()')};
  Menu.setApplicationMenu(Menu.buildFromTemplate([...(mac?[{label:'Foto Estudio MX',submenu:[acerca,{type:'separator'},{role:'hide',label:'Ocultar Foto Estudio MX'},{role:'hideOthers',label:'Ocultar otros'},{role:'unhide',label:'Mostrar todo'},{type:'separator'},{role:'quit',label:'Salir de Foto Estudio MX'}]}]:[]),
   {label:'Archivo',submenu:[{label:'Abrir fotos…',accelerator:'CmdOrCtrl+Shift+O',click:()=>win?.webContents.executeJavaScript("document.getElementById('file').click()",true)},{label:'Abrir carpeta…',accelerator:'CmdOrCtrl+Alt+O',click:()=>win?.webContents.executeJavaScript('app.LB.folder()',true)},it('Conectar cámara por wifi…',undefined,'lcam'),{type:'separator'},it('Guardar foto…','CmdOrCtrl+S','save'),it('Exportar fotos visibles…','CmdOrCtrl+E','batch'),...(mac?[{type:'separator'},{role:'close',label:'Cerrar ventana'}]:[{type:'separator'},{role:'quit',label:'Salir'}])]},
   {label:'Edición',submenu:[it('Deshacer','CmdOrCtrl+Z','undo'),it('Rehacer','CmdOrCtrl+Shift+Z','redo'),{type:'separator'},{role:'cut',label:'Cortar'},{role:'copy',label:'Copiar'},{role:'paste',label:'Pegar'},{role:'selectAll',label:'Seleccionar todo'}]},
   {label:'Ver',submenu:[{label:'Biblioteca',click:click('vlib')},{label:'Editar',click:click('vedit')},{type:'separator'},it('Encajar foto','CmdOrCtrl+0','fit'),{role:'togglefullscreen',label:'Pantalla completa'}]},
-  {label:'Ventana',role:'windowMenu',submenu:[{role:'minimize',label:'Minimizar'},{role:'zoom',label:'Ampliar'},...(mac?[{role:'front',label:'Traer todo al frente'}]:[])]},...(mac?[]:[{label:'Ayuda',submenu:[acerca]}])]));}
+  {label:'Ventana',role:'windowMenu',submenu:[{role:'minimize',label:'Minimizar'},{role:'zoom',label:'Ampliar'},...(mac?[{role:'front',label:'Traer todo al frente'}]:[])]},{label:'Ayuda',role:'help',submenu:mac?[guia]:[guia,acerca]}]));}
 app.whenReady().then(()=>{const s=session.defaultSession;s.setSpellCheckerEnabled(false);
  // La página no usa internet: se bloquea cualquier conexión. La descarga de la IA la hace ia.cjs, aparte
  s.webRequest.onBeforeRequest((d,ok)=>ok({cancel:/^(https?|wss?|ftp):/i.test(d.url)}));

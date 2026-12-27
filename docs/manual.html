@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 autores de Foto Estudio MX
+     Se convierte en PDF con: node docs/pdf.mjs -->
+<html lang="es-MX"><head><meta charset="utf-8"><title>Foto Estudio MX: manual del usuario</title>
+<style>
+@page{size:Letter;margin:19mm 18mm 18mm}
+*{box-sizing:border-box}html{font:10.3pt/1.5 Inter,"Avenir Next","Segoe UI",sans-serif;color:#1d1b18}body{margin:0}
+h1,h2,h3{line-height:1.18;margin:0;font-weight:650;letter-spacing:-.012em;text-wrap:balance;break-after:avoid}
+h2{font-size:21pt;break-before:page;padding-bottom:9pt;border-bottom:2.5pt solid #e79a16;margin-bottom:13pt}
+h3{font-size:12.6pt;margin:17pt 0 5pt}
+p{margin:0 0 7pt}ul,ol{margin:0 0 9pt;padding-left:16pt}li{margin:0 0 3.5pt}li::marker{color:#a86a00;font-weight:600}
+a{color:#8a5400;text-decoration:none;overflow-wrap:anywhere}b{font-weight:640}
+figure{margin:9pt 0 12pt;break-inside:avoid}figure img{display:block;width:100%;border-radius:4pt}figcaption{font-size:8.8pt;color:#665f55;margin-top:4pt}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12pt;align-items:start}.lado{display:grid;grid-template-columns:1fr 62mm;gap:14pt;align-items:start}.lado figure{margin-top:2pt}
+table{width:100%;border-collapse:collapse;margin:5pt 0 11pt;font-size:9.4pt;line-height:1.4}th{text-align:left;font-weight:640;border-bottom:1.2pt solid #1d1b18;padding:3pt 8pt 3pt 0}td{vertical-align:top;border-bottom:.6pt solid #d8d2c7;padding:4pt 8pt 4pt 0}tr{break-inside:avoid}
+.ojo{background:#fbf1de;border-radius:4pt;padding:7pt 10pt;margin:7pt 0 11pt;break-inside:avoid}.ojo p:last-child{margin:0}
+kbd{font:600 8.6pt Inter,sans-serif;border:.8pt solid #aaa294;border-bottom-width:1.6pt;border-radius:3pt;padding:0 4pt;white-space:nowrap}
+code{font:8.1pt/1.4 "JetBrains Mono","DejaVu Sans Mono",Menlo,monospace;overflow-wrap:anywhere}
+.tapa{height:238mm;display:flex;flex-direction:column}.tapa h1{font-size:44pt;letter-spacing:-.03em}.tapa h1 span{color:#d48806}.tapa .sub{font-size:15pt;margin:6pt 0 16pt;color:#4a453d}.tapa img{width:100%;border-radius:5pt}.tapa .pie{margin-top:auto;font-size:9pt;color:#665f55}
+.indice{list-style:none;padding:0;margin:0;columns:2;column-gap:14mm}.indice li{display:flex;gap:7pt;border-bottom:.6pt solid #d8d2c7;padding:4.5pt 0;margin:0;break-inside:avoid}.indice b{color:#a86a00;min-width:15pt}
+</style></head><body>
+<section class="tapa"><h1>Foto Estudio <span>MX</span></h1><p class="sub">Manual del usuario · versión 0.8.1</p><img src="img/retoque.jpg" alt="Foto Estudio MX con un retrato y la comparación de antes y después"><ol class="indice" style="margin-top:16pt"><li><b>1</b>Instalar y abrir</li><li><b>2</b>Tu primera foto</li><li><b>3</b>Biblioteca</li><li><b>4</b>Retoque del rostro</li><li><b>5</b>Revelado</li><li><b>6</b>Corregir manchas y objetos</li><li><b>7</b>Quitar a una persona</li><li><b>8</b>La IA que usa la app</li><li><b>9</b>Capas y máscaras</li><li><b>10</b>Guardar y exportar</li><li><b>11</b>Cámara por wifi</li><li><b>12</b>Unir fotos y negativos</li><li><b>13</b>Atajos de teclado</li><li><b>14</b>Si algo falla</li></ol><p class="pie">Software libre bajo la GPL v3.0 o superior. Tus fotos se quedan en tu computadora y la app nunca cambia los archivos originales.</p></section>
+
+<h2>1. Instalar y abrir</h2>
+<h3>En Mac con Apple Silicon (M1 o más reciente)</h3>
+<ol><li>Descomprime <b>Foto Estudio MX 0.8.1 para Mac.zip</b>.</li><li>Arrastra <b>Foto Estudio MX</b> a la carpeta Aplicaciones. Si ya tenías otra versión, elige Reemplazar. Tus ajustes y la IA descargada se conservan.</li><li>Ábrela. La app no está firmada por Apple, así que la primera vez macOS puede impedirlo. En ese caso entra a Configuración del Sistema, Privacidad y seguridad, baja hasta el aviso y pulsa <b>Abrir de todas formas</b>.</li></ol>
+<h3>En Windows 10 u 11 de 64 bits</h3>
+<ol><li>Descomprime el zip y ejecuta <b>Instalar Foto Estudio MX 0.8.1.exe</b>. No pide permisos de administrador.</li><li>Si aparece el aviso azul de Windows, pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>. Sale porque el instalador no tiene firma de pago.</li></ol>
+<h3>Sin instalar</h3>
+<p>El archivo <b>Foto Estudio MX.html</b> se abre con doble clic en Chrome, Edge o Safari. Ahí funcionan el retoque, el revelado y la biblioteca. La reconstrucción con IA y la cámara por wifi necesitan la app instalada.</p>
+<h3>Qué fotos abre</h3>
+<p>JPG, PNG, WebP, TIFF y los RAW más comunes: CR2 y CR3 de Canon, NEF de Nikon, ARW de Sony, RAF de Fujifilm, DNG y otros. No abre HEIC ni HEIF.</p>
+
+<h2>2. Tu primera foto</h2>
+<ol><li>Arrastra una foto a la ventana, o pulsa <b>Abrir fotos</b>. Con <b>Abrir carpeta</b> cargas una sesión completa.</li><li>En la pestaña <b>Retoque</b>, elige un <b>Estilo</b>. «Natural» es un buen punto de partida.</li><li>Baja o sube la <b>Intensidad general</b> y ajusta los controles que quieras.</li><li>Pulsa <b>Comparar</b> para ver el antes y el después, y arrastra la línea.</li><li>Pulsa <b>Guardar foto</b>.</li></ol>
+<figure><img src="img/inicio.jpg" alt="Ventana al abrir la app"><figcaption>La ventana al abrir la app. A la derecha están las tres pestañas: Retoque, Revelado y Manual.</figcaption></figure>
+<h3>Lo que conviene saber</h3>
+<ul><li>Los ajustes se guardan solos y aparecen la próxima vez que abras esa foto. El archivo original no cambia.</li><li>La app reconoce la foto por su nombre, tamaño y fecha. Si la cambias desde otro programa, los ajustes dejan de aparecer.</li><li><b>Doble clic</b> en el nombre de un control lo regresa a su valor inicial. Un punto junto al título de una sección avisa que algo cambió ahí.</li><li>La rueda del ratón acerca y aleja. <b>Encajar</b> vuelve a mostrar la foto completa.</li><li><b>Ver original</b> muestra la foto sin ajustes mientras lo mantienes presionado.</li></ul>
+
+<h2>3. Biblioteca</h2>
+<p>Aquí eliges, calificas y ordenas las fotos de una sesión. Selecciona una para ver sus opciones en la barra de abajo.</p>
+<figure><img src="img/biblioteca.jpg" alt="Biblioteca con seis fotos y estrellas"></figure>
+<table><tr><th style="width:34%">Para</th><th>Haz esto</th></tr>
+<tr><td>Calificar</td><td>Teclas <kbd>1</kbd> a <kbd>5</kbd>. Con <kbd>0</kbd> quitas las estrellas.</td></tr>
+<tr><td>Elegir o rechazar</td><td><kbd>P</kbd> elige, <kbd>X</kbd> rechaza y <kbd>U</kbd> quita la marca.</td></tr>
+<tr><td>Ver en grande</td><td><kbd>Espacio</kbd>. Las flechas pasan a la siguiente.</td></tr>
+<tr><td>Comparar de 2 a 4 fotos</td><td>Selecciónalas y pulsa <kbd>C</kbd>. El acercamiento se mueve igual en todas.</td></tr>
+<tr><td>Descartar ojos cerrados</td><td><b>Revisar rostros</b> marca ojos cerrados y rostros sin foco. Es una ayuda: confirma antes de descartar.</td></tr>
+<tr><td>Usar los mismos ajustes en varias</td><td><b>Copiar ajustes</b> en la primera, selecciona las demás y <b>Pegar ajustes</b>. Puedes elegir qué se copia.</td></tr>
+<tr><td>Probar otra versión</td><td><b>Copia virtual</b> crea otra edición de la misma foto sin duplicar el archivo.</td></tr>
+<tr><td>Encontrar fotos de otras sesiones</td><td>Cambia «En esta sesión» por <b>En todo el catálogo</b> y busca por nombre, palabra clave o fecha.</td></tr>
+<tr><td>Agregar palabras clave</td><td>Selecciona las fotos y pulsa <kbd>K</kbd>.</td></tr></table>
+<h3>Captura en vivo</h3>
+<p><b>Captura en vivo</b> vigila una carpeta y muestra cada foto nueva en cuanto llega. Marca <b>Aplicar los ajustes de la foto anterior</b> para verlas ya con tu estilo.</p>
+<h3>Hoja de contacto</h3>
+<p><b>Hoja de contacto</b> reúne las fotos en un PDF o en varios JPG para mandarlas al cliente. Usa las que tengas seleccionadas, o todas las que se ven.</p>
+
+<h2>4. Retoque del rostro</h2>
+<p>La app detecta los rostros al abrir la foto. Si hay varios, aparecen arriba del panel para que elijas a quién retocar.</p>
+<table><tr><th style="width:27%">Sección</th><th>Para qué sirve</th></tr>
+<tr><td>Piel</td><td>Suaviza, quita imperfecciones, brillo y ojeras, y unifica el tono. Sube <b>Conservar poros</b> para que no parezca plástico.</td></tr>
+<tr><td>Tono de piel, rostro y cuerpo</td><td>Empareja el color de manos, cuello y cara. Usa <b>Tono automático</b> o <b>Elegir tono en la foto</b>.</td></tr>
+<tr><td>Ojos</td><td>Luz, nitidez y color del iris, blanco del ojo y cejas.</td></tr>
+<tr><td>Boca</td><td>Dientes, color natural, labial y brillo.</td></tr>
+<tr><td>Maquillaje</td><td>Rubor, sombra, delineador, contorno e iluminador.</td></tr>
+<tr><td>Luz del rostro</td><td>Ilumina la cara desde el lado que elijas y aclara sus sombras.</td></tr>
+<tr><td>Forma del rostro</td><td>Ojos, cara, mandíbula, nariz, labios y sonrisa. Con valores bajos se ve natural.</td></tr>
+<tr><td>Cabello</td><td>Volumen, brillo, luminosidad y tinte.</td></tr>
+<tr><td>Cabellos sueltos</td><td>Quita los pelos sueltos alrededor de la cabeza.</td></tr>
+<tr><td>Fondo</td><td>Desenfoca, oscurece, cambia el color o pone otra foto de fondo.</td></tr></table>
+<h3>Si un ojo o la boca no quedan bien alineados</h3><p>Pulsa <b>Ajustar puntos</b> y arrastra los puntos a su lugar. Al terminar, vuelve a pulsar el botón.</p>
+<h3>Cambiar el fondo</h3><ol><li>Abre la sección <b>Fondo</b> y pulsa <b>Elegir foto de fondo</b>.</li><li>Si alguien quedó fuera, usa <b>Agregar a alguien</b> y haz clic en esa persona. Con <b>Quitar a alguien</b> pasa a formar parte del fondo.</li><li>Para afinar un borde, entra a <b>Manual</b> y pinta con el pincel <b>Persona</b>.</li></ol>
+<h3>Guardar tu propio estilo</h3><p>Deja la foto a tu gusto y pulsa <b>Guardar estilo</b>. Aparecerá en la lista de estilos para las demás fotos.</p>
+
+<h2>5. Revelado</h2>
+<figure style="width:80%"><img src="img/revelado.jpg" alt="Pestaña Revelado con las secciones Luz y Color"></figure>
+<table><tr><th style="width:27%">Sección</th><th>Para qué sirve</th></tr>
+<tr><td>Encuadre</td><td>Recorta, endereza, gira y refleja. Trae proporciones para redes e impresión. También con la tecla <kbd>R</kbd>.</td></tr>
+<tr><td>Luz</td><td>Exposición, contraste, luces, sombras, definición y neblina. <b>Ajuste automático</b> propone un punto de partida.</td></tr>
+<tr><td>Color</td><td>Temperatura, matiz e intensidad. Con <b>Elegir punto neutro</b> haces clic en algo gris o blanco y se corrige el balance.</td></tr>
+<tr><td>Niveles y Curva</td><td>Contraste fino, en general o por canal. En la curva, haz clic para agregar un punto y doble clic para quitarlo.</td></tr>
+<tr><td>Color por tonos</td><td>Cambia solo los rojos, los verdes, los azules, etc.</td></tr>
+<tr><td>Puntos de color</td><td>Elige un color en la foto y cámbialo sin tocar los demás. <b>Ver solo la zona elegida</b> muestra dónde actúa.</td></tr>
+<tr><td>Balance en tres zonas</td><td>Tiñe por separado sombras, medios y luces.</td></tr>
+<tr><td>Blanco y negro</td><td>Decide qué tan claro queda cada color. Los naranjas controlan la piel.</td></tr>
+<tr><td>Detalle</td><td>Nitidez, ruido y grano. <b>Reducir ruido con IA</b> limpia fotos con ISO alto.</td></tr>
+<tr><td>Lente y perspectiva</td><td>Corrige distorsión, esquinas y líneas inclinadas. La corrección automática es para RAW.</td></tr></table>
+<p><b>Avisos</b>, junto al histograma, o la tecla <kbd>J</kbd>, marca en rojo lo quemado y en azul lo negro sin detalle.</p>
+
+<h2>6. Corregir manchas y objetos</h2>
+<p>Estas herramientas están en la pestaña <b>Manual</b>. Las teclas <kbd>[</kbd> y <kbd>]</kbd> cambian el tamaño del pincel, y al mantener <kbd>Espacio</kbd> puedes mover la foto.</p>
+<table><tr><th style="width:24%">Herramienta</th><th>Cuándo usarla y cómo</th></tr>
+<tr><td>Corrector</td><td>Para granos, manchas o polvo. Haz clic o pinta encima. Si copia de un mal lugar, arrastra el círculo punteado.</td></tr>
+<tr><td>Clonar</td><td>Para copiar una zona exacta. Mantén <kbd>⌥ Opción</kbd> (en Windows, <kbd>Alt</kbd>) y haz clic en el origen; luego pinta donde lo quieres.</td></tr>
+<tr><td>Borrador con IA</td><td>Para cables, basura u objetos chicos y medianos. Píntalos por completo y suelta. Tarda segundos.</td></tr>
+<tr><td>Quitar persona</td><td>Para borrar a alguien de la foto. Se explica en el capítulo 7.</td></tr></table>
+<h3>Deshacer una corrección</h3>
+<div class="lado"><div><p>Debajo de las herramientas está la lista de correcciones de la foto, con la más reciente arriba.</p><ol><li>Pasa el puntero sobre un renglón. Un recuadro marca esa corrección en la foto y desaparece al quitar el puntero.</li><li>Haz clic en el renglón que quieras y pulsa <b>Deshacer la elegida</b>.</li></ol><p><b>Deshacer todas</b> regresa la foto a como estaba, con todo lo borrado, también las personas.</p><p>Estas marcas son solo guías. Nunca salen en la foto que guardas.</p></div><figure><img src="img/lista-recorte.jpg" alt="Lista de correcciones con los botones para deshacer"></figure></div>
+
+<h2>7. Quitar a una persona</h2>
+<ol><li>Entra a <b>Manual</b> y pulsa <b>Quitar persona</b>. La primera vez, descarga la IA (capítulo 8).</li><li>Haz clic en la persona. Se pinta de rojo todo lo que se va a quitar.</li><li>Corrige la zona roja si hace falta. Con <b>Conservar</b>, haz clic o pinta lo que debe quedarse. Con <b>Seleccionar</b>, pinta lo que falte: su sombra, lo que lleva en la mano o su mano sobre otra persona.</li><li>Pulsa <b>Quitar de la foto</b>. En una Mac M1 con 16 GB tarda poco más de un minuto. Puedes detenerlo.</li><li>¿No te convence? Pulsa <b>Probar otra versión</b>. Cada intento es distinto y con <b>Deshacer</b> vuelves al anterior.</li></ol>
+<div class="dos" style="width:60%"><figure><img src="img/persona-1r.jpg" alt="Persona seleccionada en rojo"><figcaption>Un clic selecciona a la persona.</figcaption></figure><figure><img src="img/persona-2r.jpg" alt="La misma foto sin esa persona"><figcaption>La IA dibuja el fondo y la ropa que tapaba.</figcaption></figure></div>
+<h3>La sombra en el suelo</h3>
+<p>La sombra que cae lejos de la persona no se selecciona sola. Antes de quitarla, elige <b>Seleccionar</b>, ajusta el <b>Tamaño del pincel</b> y pinta toda la sombra, con un poco de margen. Si ya quitaste a la persona, pinta la sombra con el <b>Borrador con IA</b>.</p>
+<h3>Para que quede mejor</h3>
+<ul><li>Quita a una persona a la vez.</li><li>Revisa las manos: si una quedó sobre el hombro o la cintura de quien se queda, píntala con <b>Seleccionar</b>.</li><li>Acerca la foto antes de guardarla. Lo que la cámara no vio, la IA lo inventa, y puede quedar un poco más suave que el resto.</li><li>Con fondos lisos y personas separadas puedes elegir <b>Relleno rápido</b>, que tarda segundos y no necesita la descarga.</li></ul>
+
+<h2>8. La IA que usa la app</h2>
+<p>Todo funciona en tu computadora, sin cuentas ni pagos, y tus fotos no se envían a ningún lado. Solo la reconstrucción se descarga aparte; lo demás ya viene incluido.</p>
+<table><tr><th style="width:26%">Para</th><th>Modelo</th><th>Licencia</th></tr>
+<tr><td><b>Reconstruir al quitar a una persona</b></td><td><b>FLUX.2 [klein] 4B</b>, de Black Forest Labs, con el ajuste <b>erase-v1</b>, de slopshop. Lo ejecuta stable-diffusion.cpp. Descarga de 2.8 GB.</td><td>Apache 2.0; el programa, MIT</td></tr>
+<tr><td>Borrador con IA y relleno rápido</td><td>LaMa, de Samsung AI</td><td>Apache 2.0</td></tr>
+<tr><td>Separar a cada persona</td><td>MagicTouch, de Google MediaPipe</td><td>Apache 2.0</td></tr>
+<tr><td>Encontrar rostros, piel y cabello</td><td>Modelos de Google MediaPipe</td><td>Apache 2.0</td></tr>
+<tr><td>Reducir ruido</td><td>FFDNet, de Kai Zhang</td><td>MIT</td></tr></table>
+<h3>Descargarla desde la app</h3>
+<div class="lado"><ol><li>Ten unos 4 GB libres en el disco y conexión a internet.</li><li>En <b>Manual</b>, <b>Quitar persona</b>, pulsa <b>Descargar la IA</b>. Puedes seguir editando.</li><li>Si se corta, vuelve a pulsar el botón: continúa donde iba. Al terminar ya no necesita internet.</li></ol><figure><img src="img/ia-descarga.jpg" alt="Cuadro Reconstrucción con IA con los botones Descargar la IA e Instalar con archivos"></figure></div>
+<h3 style="break-before:page">Descargarla a mano</h3>
+<p>Sirve si la descarga de la app falla, si tu red la bloquea o si quieres guardar una copia para otra computadora.</p>
+<ol><li>Descarga estos cuatro archivos con tu navegador. Cada enlace baja la versión exacta que la app necesita.</li></ol>
+<table><tr><th>Archivo</th><th style="width:20%">Tamaño</th></tr>
+<tr><td><a href="https://huggingface.co/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787/flux-2-klein-4b-q4_0.gguf?download=true"><b>flux-2-klein-4b-q4_0.gguf</b></a><br>El modelo principal</td><td>2.26 GB</td></tr>
+<tr><td><a href="https://huggingface.co/manishdashsharma/flux2-klein-4b-gguf/resolve/37899b123f28719962abcbd2a259eef6fd28c787/flux2-vae.safetensors?download=true"><b>flux2-vae.safetensors</b></a><br>Convierte la foto para el modelo, y de regreso</td><td>336 MB</td></tr>
+<tr><td><a href="https://huggingface.co/slopshop/erase-v1/resolve/0bb45298a0f4dde0affed10c73f8ad05ad26de48/erase_v1_diffusers.safetensors?download=true"><b>erase_v1_diffusers.safetensors</b></a><br>El ajuste que le enseña a borrar</td><td>193 MB</td></tr>
+<tr><td><a href="https://huggingface.co/slopshop/erase-v1/resolve/0bb45298a0f4dde0affed10c73f8ad05ad26de48/prompt_embeds.safetensors?download=true"><b>prompt_embeds.safetensors</b></a><br>La instrucción de borrar, ya preparada</td><td>8 MB</td></tr></table>
+<ol start="2"><li>En la app entra a <b>Manual</b>, <b>Quitar persona</b> y pulsa <b>Instalar con archivos…</b></li><li>Selecciona los cuatro a la vez, manteniendo <kbd>⌘</kbd> en Mac o <kbd>Ctrl</kbd> en Windows, y pulsa <b>Instalar</b>.</li><li>La app revisa que estén completos, los copia y avisa si falta alguno. Los nombres no importan. Después puedes borrar los que descargaste.</li></ol>
+<p>Páginas de origen: <a href="https://huggingface.co/manishdashsharma/flux2-klein-4b-gguf">huggingface.co/manishdashsharma/flux2-klein-4b-gguf</a> y <a href="https://huggingface.co/slopshop/erase-v1">huggingface.co/slopshop/erase-v1</a>.</p>
+<h3>Usar otra en su lugar, dentro de la app</h3>
+<p>La app acepta otras versiones del <b>mismo modelo</b>, FLUX.2 [klein] 4B en formato GGUF. Cambia cuánto se comprimió: un archivo más grande conserva más precisión, pero ocupa más memoria.</p>
+<table><tr><th>Versión</th><th style="width:15%">Tamaño</th><th style="width:44%">Resultado</th></tr>
+<tr><td><b>Original</b>, la que descarga la app<br><code>flux-2-klein-4b-q4_0.gguf</code></td><td>2.26 GB</td><td>La recomendada. Es la que se probó más.</td></tr>
+<tr><td><a href="https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF/resolve/a09d5bb51ac4000ccd9643d10e9db3ed14200508/flux-2-klein-4b-Q8_0.gguf?download=true"><b>flux-2-klein-4b-Q8_0.gguf</b></a>, de unsloth, Apache 2.0</td><td>4.30 GB</td><td>Funciona. En nuestra prueba salió casi igual que la original y tardó más. No se ha probado en una Mac; con 16 GB de memoria cierra otras apps.</td></tr>
+<tr><td>Versiones intermedias, Q5 y Q6, en la <a href="https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF">misma página</a></td><td>2.9 a 3.4 GB</td><td>La app las acepta, pero no se han probado.</td></tr>
+<tr><td>Versiones Q2</td><td>1.83 GB</td><td>No sirven: dejan siluetas y ropa borrosa. La app las rechaza.</td></tr></table>
+<div class="lado"><ol><li>Descarga el archivo <b>.gguf</b>.</li><li>En el cuadro «Reconstrucción con IA» abre <b>Opciones de la IA</b> y pulsa <b>Usar otro modelo…</b></li><li>Para regresar, pulsa <b>Volver al modelo original</b>.</li></ol><figure><img src="img/ia-lista.jpg" alt="Opciones de la IA"></figure></div>
+<div class="ojo"><p><b>No funcionan aquí</b> los modelos de otra familia, como Qwen-Image-Edit, Stable Diffusion o FLUX.1, ni las variantes «base» y 9B de klein. La app los rechaza y te dice por qué. Además, FLUX.2 [klein] 9B y FLUX.1 Fill tienen una licencia que no permite el uso comercial.</p></div>
+<h3>Hacerlo con otro programa libre</h3>
+<p>Guarda la foto en TIFF o PNG, quita a la persona en el otro programa y vuelve a abrir el resultado aquí. No se han probado junto con esta app; revisa sus requisitos en cada página.</p>
+<ul><li><b>Krita con AI Diffusion</b> (GPL v3): rellena selecciones dentro de un programa de pintura. En Mac pide Apple Silicon y macOS 14 o más reciente. <a href="https://github.com/Acly/krita-ai-diffusion">github.com/Acly/krita-ai-diffusion</a></li><li><b>ComfyUI</b> (GPL v3): usa este mismo modelo y muchos otros, pero es más difícil de aprender. <a href="https://docs.comfy.org/tutorials/flux/flux-2-klein">docs.comfy.org/tutorials/flux/flux-2-klein</a></li></ul>
+
+<h2>9. Capas y máscaras</h2>
+<p>Una capa aplica ajustes solo en una parte de la foto. Están al final de la pestaña <b>Manual</b>.</p>
+<figure><img src="img/capas.jpg" alt="Capa de degradado radial sobre un retrato"><figcaption>Degradado radial: el rojo muestra dónde actúa la capa.</figcaption></figure>
+<ol><li>En <b>Agregar capa…</b> elige pincel, degradado, persona, fondo, piel, cabello o toda la foto.</li><li>Pinta o dibuja la zona. <b>Mostrar máscara en rojo</b> te la enseña.</li><li>Mueve sus controles: exposición, color, definición, desenfoque o su propia curva.</li></ol>
+<ul><li><b>Combinar con</b> limita la capa. Por ejemplo, un degradado que no toque a la persona.</li><li><b>Luz mínima</b> y <b>Luz máxima</b> la limitan a las zonas claras u oscuras.</li><li>La casilla junto al nombre la apaga sin borrarla.</li></ul>
+<h3>Dónde actúa el retoque</h3>
+<p>Si el suavizado toca algo que no debe, pinta con <b>Proteger</b>: lunares, cicatrices, tatuajes. Con <b>Piel</b>, <b>Cabello</b> y <b>Persona</b> corriges lo que la app detectó.</p>
+
+<h2>10. Guardar y exportar</h2>
+<div class="lado"><div><p><b>Guardar foto</b> crea un archivo nuevo de la foto abierta. En la biblioteca, <b>Exportar selección</b> hace lo mismo con varias.</p><ul><li><b>JPG</b> para entregar y compartir, <b>TIFF</b> para imprimir o seguir editando y <b>PNG</b> sin pérdida.</li><li><b>Tamaño</b>: completo o a la medida de redes sociales.</li><li><b>Espacio de color</b>: deja sRGB. Usa Adobe RGB solo si tu imprenta lo pide.</li><li><b>Nombre del archivo</b>: combina nombre, número, fecha y sesión.</li><li><b>Marca de agua</b>: con texto o con tu logotipo en PNG.</li></ul><h3>Varias versiones a la vez</h3><p>Al exportar varias fotos, abre <b>Recetas</b>, ajusta las opciones de arriba y guárdalas con un nombre, por ejemplo «Web» o «Impresión». Las recetas marcadas se exportan juntas, cada una en su carpeta.</p><p>La app nunca escribe encima de otro archivo al exportar varias fotos: si el nombre existe, agrega un número.</p></div><figure><img src="img/guardar.jpg" alt="Ventana Guardar foto"></figure></div>
+
+<h2>11. Cámara por wifi</h2>
+<div class="lado"><div><p>Recibe cada foto en la computadora al disparar. Está preparada para la <b>Canon EOS R6 Mark II</b> y necesita la app instalada.</p><ol><li>Conecta la computadora y la cámara a la misma red wifi.</li><li>Pulsa <b>Cámara por wifi</b> en la biblioteca y elige la carpeta donde se guardarán.</li><li>Escribe en la cámara los datos que muestra la ventana. Ahí mismo están los pasos del menú; se configuran una sola vez.</li><li>Pulsa <b>Recibir fotos</b> y dispara.</li></ol><p>Las fotos también se quedan en la tarjeta. Úsalo en tu propia red, no en un wifi público.</p><div class="ojo"><p>Esta función todavía no se ha probado con una cámara real. Pruébala antes de una sesión importante.</p></div></div><figure><img src="img/camara.jpg" alt="Datos para conectar la cámara"><figcaption>Los datos de la imagen son un ejemplo; usa los de tu ventana.</figcaption></figure></div>
+
+<h2>12. Unir fotos y negativos</h2>
+<h3>HDR y panorámicas</h3><ol><li>En la biblioteca selecciona de 2 a 12 fotos y pulsa <b>Unir fotos</b>.</li><li>Elige <b>HDR</b> si es la misma escena con distinta exposición, o <b>Panorámica</b> si giraste la cámara. Para la panorámica, cada foto debe encimarse al menos una tercera parte con la siguiente.</li></ol><p>El resultado es una foto nueva, en TIFF de 16 bits, hecha con las originales sin tus ajustes.</p>
+<h3>Negativos escaneados</h3><ol><li>Abre el negativo y entra a <b>Revelado</b>, <b>Negativo escaneado</b>.</li><li>Elige si es de color o en blanco y negro.</li><li>Pulsa <b>Elegir el borde de la película</b> y haz clic en una orilla sin imagen.</li></ol><p>Para un rollo completo, copia los ajustes y pégalos en las demás.</p>
+
+<h2 style="break-before:auto;margin-top:26pt">13. Atajos de teclado</h2>
+<p>En Windows usa <kbd>Ctrl</kbd> donde dice <kbd>⌘</kbd>.</p>
+<div class="dos"><table><tr><th>Al editar</th><th></th></tr><tr><td><kbd>⌘ Z</kbd></td><td>Deshacer</td></tr><tr><td><kbd>⇧ ⌘ Z</kbd></td><td>Rehacer</td></tr><tr><td><kbd>⌘ S</kbd></td><td>Guardar foto</td></tr><tr><td><kbd>O</kbd></td><td>Ver original, mientras la mantienes</td></tr><tr><td><kbd>R</kbd></td><td>Recortar</td></tr><tr><td><kbd>J</kbd></td><td>Avisos de luces y sombras</td></tr><tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Tamaño del pincel</td></tr><tr><td><kbd>Esc</kbd></td><td>Cerrar la herramienta</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Foto anterior o siguiente</td></tr></table>
+<table><tr><th>En la biblioteca</th><th></th></tr><tr><td><kbd>B</kbd></td><td>Cambiar entre biblioteca y edición</td></tr><tr><td><kbd>0</kbd> a <kbd>5</kbd></td><td>Estrellas</td></tr><tr><td><kbd>P</kbd> <kbd>X</kbd> <kbd>U</kbd></td><td>Elegir, rechazar, sin marca</td></tr><tr><td><kbd>Espacio</kbd></td><td>Ver en grande</td></tr><tr><td><kbd>Enter</kbd></td><td>Editar</td></tr><tr><td><kbd>C</kbd></td><td>Comparar</td></tr><tr><td><kbd>K</kbd></td><td>Palabras clave</td></tr><tr><td><kbd>⌘ A</kbd></td><td>Seleccionar todas</td></tr><tr><td><kbd>⌘ C</kbd> <kbd>⌘ V</kbd></td><td>Copiar y pegar ajustes</td></tr></table></div>
+
+<h2>14. Si algo falla</h2>
+<table><tr><th style="width:36%">Qué pasa</th><th>Qué hacer</th></tr>
+<tr><td>No se descarga la IA</td><td>Vuelve a pulsar <b>Continuar la descarga</b>. Si tu red la bloquea, descárgala a mano (capítulo 8).</td></tr>
+<tr><td>«No alcanzó la memoria»</td><td>Cierra otras apps y repite. Si usas otro modelo, vuelve al original.</td></tr>
+<tr><td>Dice «con el procesador, más lento»</td><td>La tarjeta gráfica no pudo con el modelo. Funciona, pero puede tardar bastantes minutos. Reinicia la app y cierra otros programas.</td></tr>
+<tr><td>Quedó una silueta o algo raro</td><td>Pulsa <b>Probar otra versión</b> o retócalo con el <b>Borrador con IA</b>.</td></tr>
+<tr><td>«Ahí no encontré a nadie»</td><td>Haz clic en el centro del cuerpo de la persona.</td></tr>
+<tr><td>Una foto no se abre</td><td>Revisa que no sea HEIC. En el iPhone puedes elegir «Más compatible» en Ajustes, Cámara, Formatos.</td></tr>
+<tr><td>Desaparecieron mis ajustes</td><td>Busca la foto original con el mismo nombre. Si el archivo cambió, la app lo toma como otra foto.</td></tr>
+<tr><td>Quiero liberar espacio</td><td>En <b>Opciones de la IA</b> pulsa <b>Borrar la IA descargada</b>. Puedes volver a instalarla cuando quieras.</td></tr></table>
+<h3>Código fuente y licencia</h3><p>Copyright (C) 2026 autores de Foto Estudio MX. Es software libre bajo la GPL v3.0 o superior, sin ninguna garantía. Código: <a href="https://github.com/chago2850-blip/Foto-Estudio-MX">github.com/chago2850-blip/Foto-Estudio-MX</a></p>
+<h3>Fotos de este manual</h3><p>Todas con licencia <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, reducidas de tamaño y editadas para mostrar la app: <a href="https://www.flickr.com/photos/aguilacomunicacao/8533995569">«Surpresa»</a>, Águila Comunicação; <a href="https://www.flickr.com/photos/acme/8510984">«IMG_0267»</a>, Leon Brocard; <a href="https://www.flickr.com/photos/allaction/15155670445">«Valero Pairs»</a>, lhourahane; <a href="https://www.flickr.com/photos/us_mission_canada/9600485671">«Flin Flon's Greening Project»</a>, US Embassy Canada; <a href="https://www.flickr.com/photos/usembassymadrid/16086325272">«Clase de cocina»</a>, US Embassy Madrid; <a href="https://www.flickr.com/photos/haroldmeerveld/16610995412">«CANICROSS»</a>, Harold Meerveld.</p>
+</body></html>

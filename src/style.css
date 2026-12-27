@@ -55,3 +55,8 @@ dialog .act{position:sticky;bottom:-18px;background:var(--b1);padding:10px 0;mar
 .pv.hoja{border:1px solid var(--ln);max-height:250px}.cam ol{padding-right:10px}
 .hechas:not([hidden]){display:grid;gap:6px}
 .ia:not([hidden]){display:grid;gap:7px;padding:9px;border:1px solid var(--ln);border-left:3px solid #f0a62a;border-radius:6px}.ia progress{width:100%;accent-color:#f0a62a}.ia .btns:not(:has(button:not([hidden]))){display:none}
+
+.cuales{display:grid;gap:4px;max-height:148px;overflow:auto}.cuales button{text-align:left;padding:5px 8px}
+.ia-op{border:0}.ia-op summary{padding:2px 0}.ia-op .in{padding:7px 0 0}
+.ia>*,.ia .in>*,.brush>*{min-width:0}.ia select{width:100%}
+details details:not([open])>summary:after{content:"+"}
